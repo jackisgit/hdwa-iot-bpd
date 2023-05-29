@@ -9,6 +9,7 @@
     </parent>
 
     <artifactId>iot_epc_bpd</artifactId>
+    <version>1.0.0-R20230529</version>
 
     <dependencies>
         <dependency>
@@ -51,8 +52,8 @@
     </dependencies>
 
 
-    <build>
-        <finalName>IEPC_BPD_ODBC</finalName>
-    </build>
+<!--    <build>-->
+<!--        <finalName>IEPC_BPD_ODBC</finalName>-->
+<!--    </build>-->
 
 </project>
