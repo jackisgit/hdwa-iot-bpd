@@ -8,8 +8,8 @@
         <version>1.0.0</version>
     </parent>
 
-    <artifactId>iot_epc_bpd</artifactId>
-    <version>1.0.0-R20230529</version>
+    <artifactId>iot_epc_bpd_odbc_mysql</artifactId>
+    <version>1.0.0-R20230530</version>    <!--    大的版本升级修改第一位;大的bug修复-修改第二位;小的bug修复修改第三位;-->
 
     <dependencies>
         <dependency>
@@ -52,8 +52,8 @@
     </dependencies>
 
 
-<!--    <build>-->
-<!--        <finalName>IEPC_BPD_ODBC</finalName>-->
-<!--    </build>-->
+    <!--    <build>-->
+    <!--        <finalName>IEPC_BPD_ODBC</finalName>-->
+    <!--    </build>-->
 
 </project>
