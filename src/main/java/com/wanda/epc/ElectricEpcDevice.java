@@ -1,22 +1,22 @@
 package com.wanda.epc;
 
 import cn.hutool.core.date.DateUtil;
-import com.alibaba.fastjson.JSON;
 import com.wanda.epc.device.BaseDevice;
 import com.wanda.epc.device.CommonDevice;
-import com.wanda.epc.dto.ElectricDataDto;
-import com.wanda.epc.mapper.ElectricDataMapper;
+import com.wanda.epc.mapper.electric.ElectricDataMapper;
+import com.wanda.epc.mapper.service.ServiceDataMapper;
 import com.wanda.epc.param.DeviceMessage;
-import com.wanda.epc.util.ConvertUtil;
+import com.wanda.epc.vo.ElectricDataVo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
 
+import javax.annotation.Resource;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+
 
 /**
  * @program: iot_epc
@@ -28,57 +28,80 @@ import java.util.Objects;
 @Service
 public class ElectricEpcDevice extends BaseDevice {
 
-    @Value("${epc.tableId}")
-    private String tableId;
-
-    @Autowired
+    @Resource
     private ElectricDataMapper electricDataMapper;
 
+    @Resource
+    private ServiceDataMapper serviceDataMapper;
 
     @Autowired
     CommonDevice commonDevice;
 
+    @Value("${epc.buildingId}")
+    private String buildingId;
+
     @Override
     public void sendMessage(DeviceMessage dm) {
-
-
-        //如果数据变化则，发送emqx
-
         if (dm != null) {
             commonDevice.sendMessage(dm);
         }
-
     }
 
     @Override
     public boolean processData() {
-        String tableName = "electriccurrentdata_" + tableId;
-        String queryTime = DateUtil.format(new Date(), "yyyy-MM-dd HH:00");
-
-        String tableTime = DateUtil.format(new Date(), "yyyyMM");
-        String serviceTableName = tableTime + "_monthdata_" + tableId;
-
-        List<ElectricDataDto> electricDataVos = electricDataMapper.queryElectricData(tableName, queryTime);
-        // 变压器温度
-        electricDataVos.addAll(electricDataMapper.queryMonthData(serviceTableName,queryTime));
-
-        //log.info("采集能源数据为：{}", JSON.toJSONString(electricDataVos));
-        for (ElectricDataDto electricData : electricDataVos) {
-            String funcid = electricData.getFuncid();
-            String sign = electricData.getSign();
-            List<DeviceMessage> deviceMessage = deviceParamListMap.get(sign + "_" + funcid);
-            if (!CollectionUtils.isEmpty(deviceMessage)) {
-                deviceMessage.forEach(device -> {
-                    if (Objects.nonNull(device)) {
-                        device.setValue(electricData.getData());
-                        device.setUpdateTime(ConvertUtil.getNowDateTime("yyyyMMddHHmmss"));
-                        log.info("采集到{}变压器的值：{}", sign + "_" + funcid, electricData.getData());
-                        sendMessage(device);
+        for (String key : deviceParamListMap.keySet()) {
+            String[] param = key.split("_");
+            String sign = param[0];
+            String funcId = param[1];
+            ElectricDataVo electricDataVo;
+            if (Objects.equals(funcId, "0")) {
+                String tableTime = DateUtil.format(new Date(), "yyyyMM");
+                String serviceTableName = tableTime + "_servicedata_" + buildingId + "_t1";
+                electricDataVo = serviceDataMapper.queryElectricData(serviceTableName, sign, funcId);
+            } else {
+                electricDataVo = getElectricDataVo(sign, funcId);
+            }
+            if (Objects.nonNull(electricDataVo)) {
+                List<DeviceMessage> deviceMessageList = deviceParamListMap.get(key);
+                for (DeviceMessage deviceMessage : deviceMessageList) {
+                    String data = electricDataVo.getData();
+                    if (data != null) {
+                        data = data.replace("-", "");
                     }
-                });
+                    deviceMessage.setValue(data);
+                    sendMessage(deviceMessage);
+                    log.info("采集到{}电流的值：{}", sign + "_" + funcId, deviceMessage.getValue());
+                }
+            } else {
+                log.error("点位在数据库中无法查到对应值，请查证sign{}，funcid{}", sign, funcId);
             }
         }
         return true;
+    }
+
+    private ElectricDataVo getElectricDataVo(String sign, String funcId) {
+        String month = DateUtil.format(new Date(), "yyyyMM");
+        String tableName = "electriccurrentdata_" + buildingId;
+        ElectricDataVo electricDataVo = electricDataMapper.queryElectricData(tableName, sign, funcId);
+        if (null != electricDataVo) {
+            return electricDataVo;
+        }
+        String monthTableName = month + "_monthdata_" + buildingId;
+        electricDataVo = electricDataMapper.queryMonthData(monthTableName, sign, funcId);
+        if (null != electricDataVo) {
+            return electricDataVo;
+        }
+        String serviceTableName = month + "_servicedata_" + buildingId + "_t1";
+        electricDataVo = serviceDataMapper.queryElectricData(serviceTableName, sign, funcId);
+        if (null != electricDataVo) {
+            return electricDataVo;
+        }
+        tableName = "discretedata_" + buildingId;
+        electricDataVo = electricDataMapper.queryDiscretedata(tableName, sign, funcId);
+        if (null != electricDataVo) {
+            return electricDataVo;
+        }
+        return null;
     }
 
     @Override
@@ -89,6 +112,5 @@ public class ElectricEpcDevice extends BaseDevice {
     public boolean processData(String... obj) throws Exception {
         return false;
     }
-
 
 }

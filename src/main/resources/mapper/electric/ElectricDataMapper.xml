@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.wanda.epc.mapper.electric.ElectricDataMapper">
+
+    <select id="queryElectricData" resultType="com.wanda.epc.vo.ElectricDataVo" parameterType="java.lang.String">
+        select sign, funcid, receivetime, data
+        from ${tableName}
+        WHERE sign = #{sign}
+          AND funcid = #{funcid}
+        order by receivetime desc
+        limit 1
+    </select>
+
+    <select id="queryMonthData" resultType="com.wanda.epc.vo.ElectricDataVo" parameterType="java.lang.String">
+        select sign, funcid, receivetime, data
+        from ${tableName}
+        WHERE sign = #{sign}
+          AND funcid = #{funcid}
+        order by receivetime desc
+        limit 1
+    </select>
+
+    <select id="queryDiscretedata" resultType="com.wanda.epc.vo.ElectricDataVo" parameterType="java.lang.String">
+        select sign, funcid, receivetime, discretedata as data
+        from ${tableName}
+        WHERE sign = #{sign}
+          AND funcid = #{funcid}
+        order by receivetime desc
+        limit 1
+    </select>
+
+</mapper>

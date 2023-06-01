@@ -1,0 +1,21 @@
+# 环境配置
+spring:
+  profiles:
+    active: chongqing_banan
+
+# web访问端口号
+server:
+  port: 9030
+
+# mybatis 配置
+mybatis:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 采集器配置
+epc:
+  gatewayId: BPD_NYCJ
+  threadNum: 30
+  subsystem: bpd/
+
+beanName: electricEpcDevice

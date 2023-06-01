@@ -1,8 +1,32 @@
+# spring配置
+spring:
+  redis:
+    host: 127.0.0.1
+    port: 16379
+    password:
+
+# 配置数据源信息
+db:
+  #  电压
+  electric:
+    driver-class-name: com.mysql.jdbc.Driver
+    jdbc-url: jdbc:mysql://10.117.32.50:3306/zz_originaldata?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&useSSL=false&rewriteBatchedStatements=true
+    username: pbsage
+    password: 123456
+
+  #  上一小时能耗
+  service:
+    driver-class-name: com.mysql.jdbc.Driver
+    jdbc-url: jdbc:mysql://10.117.32.50:3306/zz_servicedata?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&useSSL=false&rewriteBatchedStatements=true
+    username: pbsage
+    password: 123456
+
+# mqtt配置
 mqtt:
-  hostUrl: tcp://10.117.32.90:1883
+  hostUrl: tcp://127.0.0.1:1883
   username: admin
   password: wanda@1234
-  client-id: IOT-EPC-Pj3413020010-bpd-odbc
+  client-id: IOT-EPC-${wd.projectId}-NYCJ
   cleanSession: true
   reconnect: true
   keepAlive: 100
@@ -11,26 +35,11 @@ mqtt:
   sendtopic: project/gcId/report
   setdownTopic: cloud/gcid/setdown
 
-spring:
-    #redis配置
-  redis:
-    host: 10.117.32.90 #bpd部署在子系统
-    port: 16379
-    password:
-  datasource:
-    driver-class-name: com.mysql.jdbc.Driver
-    url: jdbc:mysql://10.117.32.50:3306/zz_originaldata?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&useSSL=false&rewriteBatchedStatements=true&autoReconnect=true
-    username: guest
-    password: guest
+wd:
+  projectId: Pj3413020010
 
-server:
-  port: 9030
-#广场ID及GatewayId
 epc:
-  gatewayId: BPD
+  # 广场id
   gcId: 3413020010
-  tableId: 3413020001
-  subsystem: bpd/
-  threadNum: 1
-
-beanName: opcCommunicationAsync
+  # 能源表id
+  buildingId: 3413020001

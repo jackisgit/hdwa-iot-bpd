@@ -1,8 +1,32 @@
+# spring配置
+spring:
+  redis:
+    host: 127.0.0.1
+    port: 16379
+    password:
+
+# 配置数据源信息
+db:
+  #  电压
+  electric:
+    driver-class-name: com.mysql.jdbc.Driver
+    jdbc-url: jdbc:mysql://10.71.16.96:3306/zz_originaldata?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&useSSL=false&rewriteBatchedStatements=true
+    username: pbsage
+    password: 123456
+
+  #  上一小时能耗
+  service:
+    driver-class-name: com.mysql.jdbc.Driver
+    jdbc-url: jdbc:mysql://10.71.16.96:3306/zz_servicedata?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&useSSL=false&rewriteBatchedStatements=true
+    username: pbsage
+    password: 123456
+
+# mqtt配置
 mqtt:
-  hostUrl: tcp://10.71.16.208:1883
+  hostUrl: tcp://127.0.0.1:1883
   username: admin
   password: wanda@1234
-  client-id: IOT-EPC-Pj3506811020-byq
+  client-id: IOT-EPC-${wd.projectId}-NYCJ
   cleanSession: true
   reconnect: true
   keepAlive: 100
@@ -11,28 +35,11 @@ mqtt:
   sendtopic: project/gcId/report
   setdownTopic: cloud/gcid/setdown
 
-spring:
-    #redis配置
-  redis:
-    host: 10.71.16.208
-    port: 16379
-    password:
-  datasource:
-    driver-class-name: com.mysql.jdbc.Driver
-    url: jdbc:mysql://10.71.16.96:3306/zz_originaldata?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&useSSL=false&rewriteBatchedStatements=true&autoReconnect=true
-    username: pbsage
-    password: 123456
+wd:
+  projectId: Pj3506811020
 
-
-server:
-  port: 8111
-#广场ID及GatewayId
 epc:
-  gatewayId: BYQ
+  # 广场id
   gcId: 3506811020
-  tableId: 3506810001
-  subsystem: byq/
-  threadNum: 1
-
-beanName: electricEpcDevice
-
+  # 能源表id
+  buildingId: 3506810001

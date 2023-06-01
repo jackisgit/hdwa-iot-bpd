@@ -1,6 +1,7 @@
-package com.wanda.epc.dto;
+package com.wanda.epc.vo;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -8,13 +9,14 @@ import lombok.NoArgsConstructor;
  * @author LianYanFei
  * @version 1.0
  * @project iot-epc-module
- * @description 变配电采集vo
- * @date 2023/3/8 17:42:15
+ * @description
+ * @date 2023/4/11 19:53:36
  */
 @Data
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class ElectricDataDto {
+public class ElectricDataVo {
 
     private String sign;
 
@@ -23,4 +25,5 @@ public class ElectricDataDto {
     private String receivetime;
 
     private String data;
+
 }
