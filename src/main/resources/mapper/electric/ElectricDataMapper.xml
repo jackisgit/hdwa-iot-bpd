@@ -29,4 +29,13 @@
         limit 1
     </select>
 
+    <select id="queryElectricData1" resultType="com.wanda.epc.vo.ElectricDataVo" parameterType="java.lang.String">
+        select sign, funcid, receivetime, `data` from
+            (
+                select * from ${tableName}
+                where sign = #{sign} and funcid = #{funcid} and receivetime  between #{queryTimeStart} and #{queryTime}
+                order by receivetime desc
+            )  child
+    </select>
+
 </mapper>

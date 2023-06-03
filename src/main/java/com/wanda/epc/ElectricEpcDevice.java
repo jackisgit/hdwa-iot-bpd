@@ -1,5 +1,6 @@
 package com.wanda.epc;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.json.JSONUtil;
 import com.wanda.epc.device.BaseDevice;
@@ -7,6 +8,7 @@ import com.wanda.epc.device.CommonDevice;
 import com.wanda.epc.mapper.electric.ElectricDataMapper;
 import com.wanda.epc.mapper.service.ServiceDataMapper;
 import com.wanda.epc.param.DeviceMessage;
+import com.wanda.epc.util.ConvertUtil;
 import com.wanda.epc.vo.ElectricDataVo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +16,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -52,29 +55,50 @@ public class ElectricEpcDevice extends BaseDevice {
     public boolean processData() {
         for (String key : deviceParamListMap.keySet()) {
             String[] param = key.split("_");
-            try{
+            try {
                 if (param.length < 2) {
                     log.error("采集器或子系统地址配置有误, key: {}, value: {}", key, JSONUtil.toJsonStr(deviceParamListMap.get(key)));
                     continue;
                 }
                 String sign = param[0];
                 String funcId = param[1];
-                ElectricDataVo electricDataVo;
+                String data = null;
+                // 上一小时能耗
                 if (Objects.equals(funcId, "0")) {
-                    String tableTime = DateUtil.format(new Date(), "yyyyMM");
-                    String serviceTableName = tableTime + "_servicedata_" + buildingId + "_t1";
-                    electricDataVo = serviceDataMapper.queryElectricData(serviceTableName, sign, funcId);
+                    String month = DateUtil.format(new Date(), "yyyyMM");
+                    String tableName = month.concat("_monthdata_").concat(buildingId);
+                    Calendar calendar = Calendar.getInstance();
+                    // 将 Calendar 时间减去一小时
+                    calendar.add(Calendar.HOUR_OF_DAY, -1);
+                    Date modifiedDate = calendar.getTime();
+                    String queryTimeStart = DateUtil.format(modifiedDate, "yyyy-MM-dd HH:mm");
+                    String queryTimeEnd = DateUtil.format(new Date(), "yyyy-MM-dd HH:mm");
+                    List<ElectricDataVo> electricDataVoList = electricDataMapper.queryElectricData1(tableName, queryTimeStart, queryTimeEnd, sign, funcId);
+                    if (CollectionUtil.isNotEmpty(electricDataVoList)) {
+                        if (electricDataVoList.size() > 1) {
+                            double data1 = Double.parseDouble(electricDataVoList.get(0).getData()) - Double.parseDouble(electricDataVoList.get(electricDataVoList.size() - 1).getData());
+                            data = String.valueOf(data1);
+                        } else {
+                            data = electricDataVoList.get(0).getData();
+                            log.info("未计算上一小时能耗，数据缺失");
+                        }
+                    } else {
+                        String serviceTableName = month + "_servicedata_" + buildingId + "_t1";
+                        ElectricDataVo electricDataVo = serviceDataMapper.queryElectricData(serviceTableName, sign, funcId);
+                        if (Objects.nonNull(electricDataVo)) {
+                            data = electricDataVo.getData();
+                        }
+                        log.info("未计算上一小时能耗，无数据");
+                    }
                 } else {
-                    electricDataVo = getElectricDataVo(sign, funcId);
+                    data = getElectricData(sign, funcId);
                 }
-                if (Objects.nonNull(electricDataVo)) {
+                if (Objects.nonNull(data)) {
                     List<DeviceMessage> deviceMessageList = deviceParamListMap.get(key);
                     for (DeviceMessage deviceMessage : deviceMessageList) {
-                        String data = electricDataVo.getData();
-                        if (data != null) {
-                            data = data.replace("-", "");
-                        }
+                        data = data.replace("-", "");
                         deviceMessage.setValue(data);
+                        deviceMessage.setUpdateTime(ConvertUtil.getNowDateTime("yyyyMMddHHmmss"));
                         sendMessage(deviceMessage);
                         log.info("采集到{}电流的值：{}", sign + "_" + funcId, deviceMessage.getValue());
                     }
@@ -88,27 +112,27 @@ public class ElectricEpcDevice extends BaseDevice {
         return true;
     }
 
-    private ElectricDataVo getElectricDataVo(String sign, String funcId) {
+    private String getElectricData(String sign, String funcId) {
         String month = DateUtil.format(new Date(), "yyyyMM");
         String tableName = "electriccurrentdata_" + buildingId;
         ElectricDataVo electricDataVo = electricDataMapper.queryElectricData(tableName, sign, funcId);
         if (null != electricDataVo) {
-            return electricDataVo;
+            return electricDataVo.getData();
         }
         String monthTableName = month + "_monthdata_" + buildingId;
         electricDataVo = electricDataMapper.queryMonthData(monthTableName, sign, funcId);
         if (null != electricDataVo) {
-            return electricDataVo;
+            return electricDataVo.getData();
         }
         String serviceTableName = month + "_servicedata_" + buildingId + "_t1";
         electricDataVo = serviceDataMapper.queryElectricData(serviceTableName, sign, funcId);
         if (null != electricDataVo) {
-            return electricDataVo;
+            return electricDataVo.getData();
         }
         tableName = "discretedata_" + buildingId;
         electricDataVo = electricDataMapper.queryDiscretedata(tableName, sign, funcId);
         if (null != electricDataVo) {
-            return electricDataVo;
+            return electricDataVo.getData();
         }
         return null;
     }

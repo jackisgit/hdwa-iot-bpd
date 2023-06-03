@@ -1,7 +1,7 @@
 # 环境配置
 spring:
   profiles:
-    active: taizhou_jingkai
+    active: dongguan_houjie
 
 # web访问端口号
 server:

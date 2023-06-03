@@ -10,14 +10,14 @@ db:
   #  电压
   electric:
     driver-class-name: com.mysql.jdbc.Driver
-    jdbc-url: jdbc:mysql://10.25.16.115:3306/zz_originaldata?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&useSSL=false&rewriteBatchedStatements=true
+    jdbc-url: jdbc:mysql://10.26.58.220:3306/zz_originaldata?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&useSSL=false&rewriteBatchedStatements=true
     username: pbsage
     password: 123456
 
   #  上一小时能耗
   service:
     driver-class-name: com.mysql.jdbc.Driver
-    jdbc-url: jdbc:mysql://10.25.16.115:3306/zz_servicedata?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&useSSL=false&rewriteBatchedStatements=true
+    jdbc-url: jdbc:mysql://10.26.58.220:3306/zz_servicedata?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&useSSL=false&rewriteBatchedStatements=true
     username: pbsage
     password: 123456
 
@@ -42,4 +42,4 @@ epc:
   # 广场id
   gcId: 4419001220
   # 能源表id
-  buildingId: 3202060001
+  buildingId: 4419010002
