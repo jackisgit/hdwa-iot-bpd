@@ -1,6 +1,7 @@
 package com.wanda.epc;
 
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.json.JSONUtil;
 import com.wanda.epc.device.BaseDevice;
 import com.wanda.epc.device.CommonDevice;
 import com.wanda.epc.mapper.electric.ElectricDataMapper;
@@ -51,29 +52,37 @@ public class ElectricEpcDevice extends BaseDevice {
     public boolean processData() {
         for (String key : deviceParamListMap.keySet()) {
             String[] param = key.split("_");
-            String sign = param[0];
-            String funcId = param[1];
-            ElectricDataVo electricDataVo;
-            if (Objects.equals(funcId, "0")) {
-                String tableTime = DateUtil.format(new Date(), "yyyyMM");
-                String serviceTableName = tableTime + "_servicedata_" + buildingId + "_t1";
-                electricDataVo = serviceDataMapper.queryElectricData(serviceTableName, sign, funcId);
-            } else {
-                electricDataVo = getElectricDataVo(sign, funcId);
-            }
-            if (Objects.nonNull(electricDataVo)) {
-                List<DeviceMessage> deviceMessageList = deviceParamListMap.get(key);
-                for (DeviceMessage deviceMessage : deviceMessageList) {
-                    String data = electricDataVo.getData();
-                    if (data != null) {
-                        data = data.replace("-", "");
-                    }
-                    deviceMessage.setValue(data);
-                    sendMessage(deviceMessage);
-                    log.info("采集到{}电流的值：{}", sign + "_" + funcId, deviceMessage.getValue());
+            try{
+                if (param.length < 2) {
+                    log.error("采集器或子系统地址配置有误, key: {}, value: {}", key, JSONUtil.toJsonStr(deviceParamListMap.get(key)));
+                    continue;
                 }
-            } else {
-                log.error("点位在数据库中无法查到对应值，请查证sign{}，funcid{}", sign, funcId);
+                String sign = param[0];
+                String funcId = param[1];
+                ElectricDataVo electricDataVo;
+                if (Objects.equals(funcId, "0")) {
+                    String tableTime = DateUtil.format(new Date(), "yyyyMM");
+                    String serviceTableName = tableTime + "_servicedata_" + buildingId + "_t1";
+                    electricDataVo = serviceDataMapper.queryElectricData(serviceTableName, sign, funcId);
+                } else {
+                    electricDataVo = getElectricDataVo(sign, funcId);
+                }
+                if (Objects.nonNull(electricDataVo)) {
+                    List<DeviceMessage> deviceMessageList = deviceParamListMap.get(key);
+                    for (DeviceMessage deviceMessage : deviceMessageList) {
+                        String data = electricDataVo.getData();
+                        if (data != null) {
+                            data = data.replace("-", "");
+                        }
+                        deviceMessage.setValue(data);
+                        sendMessage(deviceMessage);
+                        log.info("采集到{}电流的值：{}", sign + "_" + funcId, deviceMessage.getValue());
+                    }
+                } else {
+                    log.error("点位在数据库中无法查到对应值，请查证sign{}，funcid{}", sign, funcId);
+                }
+            } catch (Exception e) {
+                log.error("采集点位[" + key + "]失败", e);
             }
         }
         return true;
