@@ -88,22 +88,23 @@ public class ElectricEpcDevice extends BaseDevice {
                         if (Objects.nonNull(electricDataVo)) {
                             data = electricDataVo.getData();
                         }
-                        log.info("未计算上一小时能耗，无数据");
+                        log.info("未计算上一小时能耗");
                     }
                 } else {
                     data = getElectricData(sign, funcId);
                 }
-                if (Objects.nonNull(data)) {
-                    List<DeviceMessage> deviceMessageList = deviceParamListMap.get(key);
-                    for (DeviceMessage deviceMessage : deviceMessageList) {
-                        data = data.replace("-", "");
-                        deviceMessage.setValue(data);
-                        deviceMessage.setUpdateTime(ConvertUtil.getNowDateTime("yyyyMMddHHmmss"));
-                        sendMessage(deviceMessage);
-                        log.info("采集到{}电流的值：{}", sign + "_" + funcId, deviceMessage.getValue());
-                    }
-                } else {
-                    log.error("点位在数据库中无法查到对应值，请查证sign{}，funcid{}", sign, funcId);
+                if (Objects.isNull(data)) {
+                    log.error("点位在数据库中无法查到对应值，请查证sign: [{}]，funcid: [{}]", sign, funcId);
+                    // 默认值0
+                    data = "0";
+                }
+                List<DeviceMessage> deviceMessageList = deviceParamListMap.get(key);
+                for (DeviceMessage deviceMessage : deviceMessageList) {
+                    data = data.replace("-", "");
+                    deviceMessage.setValue(data);
+                    deviceMessage.setUpdateTime(ConvertUtil.getNowDateTime("yyyyMMddHHmmss"));
+                    sendMessage(deviceMessage);
+                    log.info("采集到{}电流的值：{}", sign + "_" + funcId, deviceMessage.getValue());
                 }
             } catch (Exception e) {
                 log.error("采集点位[" + key + "]失败", e);

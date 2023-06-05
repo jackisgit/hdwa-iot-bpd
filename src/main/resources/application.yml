@@ -1,11 +1,11 @@
 # 环境配置
 spring:
   profiles:
-    active: dongguan_houjie
+    active: chengdu_jinniu
 
 # web访问端口号
 server:
-  port: 9030
+  port: 9032
 
 # mybatis 配置
 mybatis:
@@ -14,7 +14,7 @@ mybatis:
 
 # 采集器配置
 epc:
-  gatewayId: BPD_NYCJ
+  gatewayId: BPDLY
   threadNum: 30
   subsystem: bpd/
 
