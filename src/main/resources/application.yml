@@ -1,7 +1,7 @@
 # 环境配置
 spring:
   profiles:
-    active: chengdu_jinniu
+    active: luoyang_jianxi
 
 # web访问端口号
 server:
