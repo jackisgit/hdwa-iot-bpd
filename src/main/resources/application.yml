@@ -1,7 +1,7 @@
 # 环境配置
 spring:
   profiles:
-    active: luoyang_jianxi
+    active: changde_wuling
 
 # web访问端口号
 server:
