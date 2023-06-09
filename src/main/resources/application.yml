@@ -17,5 +17,6 @@ epc:
   gatewayId: BPDLY
   threadNum: 30
   subsystem: bpd/
+  cron: 0 0/2 * * * ?
 
 beanName: electricEpcDevice

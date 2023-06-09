@@ -53,6 +53,7 @@ public class ElectricEpcDevice extends BaseDevice {
 
     @Override
     public boolean processData() {
+        log.info("=====================开始进行数据采集=====================");
         for (String key : deviceParamListMap.keySet()) {
             String[] param = key.split("_");
             try {
@@ -110,6 +111,7 @@ public class ElectricEpcDevice extends BaseDevice {
                 log.error("采集点位[" + key + "]失败", e);
             }
         }
+        log.info("=====================数据采集完成=====================");
         return true;
     }
 

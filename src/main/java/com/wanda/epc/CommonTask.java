@@ -18,7 +18,7 @@ public class CommonTask {
     @Autowired
     private ElectricEpcDevice device;
 
-    @Scheduled(cron = "0 0/2 * * * ?")
+    @Scheduled(cron = "${epc.cron}")
     public boolean processData() throws Exception {
         return device.processData();
     }
