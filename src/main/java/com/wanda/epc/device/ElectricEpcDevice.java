@@ -1,10 +1,8 @@
-package com.wanda.epc;
+package com.wanda.epc.device;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.json.JSONUtil;
-import com.wanda.epc.device.BaseDevice;
-import com.wanda.epc.device.CommonDevice;
 import com.wanda.epc.mapper.electric.ElectricDataMapper;
 import com.wanda.epc.mapper.service.ServiceDataMapper;
 import com.wanda.epc.param.DeviceMessage;
