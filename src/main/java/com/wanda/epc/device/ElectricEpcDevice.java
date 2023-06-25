@@ -9,6 +9,7 @@ import com.wanda.epc.param.DeviceMessage;
 import com.wanda.epc.util.ConvertUtil;
 import com.wanda.epc.vo.ElectricDataVo;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -99,8 +100,7 @@ public class ElectricEpcDevice extends BaseDevice {
                 }
                 List<DeviceMessage> deviceMessageList = deviceParamListMap.get(key);
                 for (DeviceMessage deviceMessage : deviceMessageList) {
-                    data = data.replace("-", "");
-                    deviceMessage.setValue(data);
+                    deviceMessage.setValue(formatData(data));
                     deviceMessage.setUpdateTime(ConvertUtil.getNowDateTime("yyyyMMddHHmmss"));
                     sendMessage(deviceMessage);
                     log.info("采集到{}电流的值：{}", sign + "_" + funcId, deviceMessage.getValue());
@@ -111,6 +111,20 @@ public class ElectricEpcDevice extends BaseDevice {
         }
         log.info("=====================数据采集完成=====================");
         return true;
+    }
+
+    private String formatData(String data) {
+        if (StringUtils.isBlank(data)) {
+            return data;
+        }
+        int i = data.indexOf(".");
+        if (i != -1) {
+            String s = data.substring(i + 1);
+            if (s.length() > 2) {
+                data = data.substring(0, i + 1) + s.substring(0, 2);
+            }
+        }
+        return data.replace("-", "");
     }
 
     private String getElectricData(String sign, String funcId) {
