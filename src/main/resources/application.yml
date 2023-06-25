@@ -1,22 +1,17 @@
 # 环境配置
 spring:
   profiles:
-    active: chifeng_hongshan-bpd
+    active: nanchang_honggutan
 
 # web访问端口号
 server:
-  port: 9032
-
-# mybatis 配置
-mybatis:
-  configuration:
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  port: 9033
 
 # 采集器配置
 epc:
-  gatewayId: BPDLY
+  gatewayId: BPD
   threadNum: 30
-  subsystem: bpd/
+  subsystem: gypd/
   cron: 0 0/2 * * * ?
 
-beanName: electricEpcDevice
+beanName: opcCommunication
