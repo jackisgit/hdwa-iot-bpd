@@ -1,7 +1,7 @@
 # 环境配置
 spring:
   profiles:
-    active: nanchang_honggutan
+    active: huangshi_huangshigang
 
 # web访问端口号
 server:
