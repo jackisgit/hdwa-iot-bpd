@@ -24,6 +24,6 @@ public class ElectricDataVo {
 
     private String receivetime;
 
-    private String data;
+    private Double data;
 
 }

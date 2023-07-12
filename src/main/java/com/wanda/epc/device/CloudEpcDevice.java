@@ -60,8 +60,7 @@ public class CloudEpcDevice extends BaseDevice {
             if (!CollectionUtils.isEmpty(deviceMessage)) {
                 deviceMessage.forEach(device -> {
                     if (Objects.nonNull(device)) {
-                        device.setValue(electricData.getData());
-                        device.setUpdateTime(ConvertUtil.getNowDateTime("yyyyMMddHHmmss"));
+                        device.setValue(String.format("%.2f", electricData.getData()));
                         log.info("采集到{}变压器的值：{}", sign + "_" + funcid, electricData.getData());
                         sendMessage(device);
                     }

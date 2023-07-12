@@ -65,7 +65,7 @@ public class ElectricEpcDevice extends BaseDevice {
             List<DeviceMessage> deviceMessageList = deviceParamListMap.get(key);
             if (CollectionUtil.isNotEmpty(deviceMessageList)) {
                 for (DeviceMessage deviceMessage : deviceMessageList) {
-                    String data = null;
+                    Double data = null;
                     try {
                         if (Objects.equals(funcId, "0")) {
                             String paramName = deviceMessage.getParamName();
@@ -88,8 +88,7 @@ public class ElectricEpcDevice extends BaseDevice {
                                 List<ElectricDataVo> electricDataVoList = electricDataMapper.queryElectricData1(tableName, queryTimeStart, queryTimeEnd, sign, funcId);
                                 if (CollectionUtil.isNotEmpty(electricDataVoList)) {
                                     if (electricDataVoList.size() > 1) {
-                                        double data1 = Double.parseDouble(electricDataVoList.get(0).getData()) - Double.parseDouble(electricDataVoList.get(electricDataVoList.size() - 1).getData());
-                                        data = String.valueOf(data1);
+                                        data = electricDataVoList.get(0).getData() - electricDataVoList.get(electricDataVoList.size() - 1).getData();
                                     } else {
                                         data = electricDataVoList.get(0).getData();
                                         log.info("未计算上一小时电能，数据缺失");
@@ -102,10 +101,9 @@ public class ElectricEpcDevice extends BaseDevice {
                         if (Objects.isNull(data)) {
                             log.error("点位在数据库中无法查到对应值，请查证sign: [{}]，funcid: [{}]", sign, funcId);
                             // 默认值0
-                            data = "0";
+                            data = 0.0;
                         }
-                        deviceMessage.setValue(formatData(data));
-                        deviceMessage.setUpdateTime(ConvertUtil.getNowDateTime("yyyyMMddHHmmss"));
+                        deviceMessage.setValue(String.format("%.2f", data));
                         sendMessage(deviceMessage);
                         log.info("采集到点位{}的值：{}", key, deviceMessage.getValue());
                     } catch (Exception e) {
@@ -132,7 +130,7 @@ public class ElectricEpcDevice extends BaseDevice {
         return data.replace("-", "");
     }
 
-    private String getElectricData(String sign, String funcId) {
+    private Double getElectricData(String sign, String funcId) {
         String month = DateUtil.format(new Date(), "yyyyMM");
         String tableName = "electriccurrentdata_" + buildingId;
         ElectricDataVo electricDataVo = electricDataMapper.queryElectricData(tableName, sign, funcId);
