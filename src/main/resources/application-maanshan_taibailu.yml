@@ -1,0 +1,34 @@
+# spring配置
+spring:
+  redis:
+    host: 127.0.0.1
+    port: 16379
+    password:
+
+# mqtt配置
+mqtt:
+  hostUrl: tcp://127.0.0.1:1883
+  username: admin
+  password: wanda@1234
+  client-id: IOT-EPC-Pj${epc.gcId}-BPD
+  cleanSession: true
+  reconnect: true
+  keepAlive: 100
+  isOpen: true
+  qos: 1
+  sendtopic: project/gcId/report
+  setdownTopic: cloud/gcid/setdown
+
+epc:
+  # 广场id
+  gcId: 3405040030
+
+opc:
+  host: 10.91.16.188
+  user: administrator
+  password: wanda@1234
+  #域 为空即可
+  domain: ""
+  #注册表id
+  clsid: 3FB14190-DEF2-4bba-998A-719C49C74DE1
+  progId: ""
