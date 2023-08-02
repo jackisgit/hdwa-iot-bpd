@@ -1,7 +1,7 @@
 # 环境配置
 spring:
   profiles:
-    active: maanshan_taibailu
+    active: huaian_shuidukou
 
 # web访问端口号
 server:
@@ -12,6 +12,6 @@ epc:
   gatewayId: BPD
   threadNum: 30
   subsystem: gypd/
-  cron: 0 0/2 * * * ?
+  cron: 0 0/1 * * * ?
 
-beanName: opcCommunication
+beanName: OtisTcpZT
