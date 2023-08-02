@@ -6,7 +6,6 @@ import cn.hutool.json.JSONUtil;
 import com.wanda.epc.mapper.electric.ElectricDataMapper;
 import com.wanda.epc.mapper.service.ServiceDataMapper;
 import com.wanda.epc.param.DeviceMessage;
-import com.wanda.epc.util.ConvertUtil;
 import com.wanda.epc.vo.ElectricDataVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -14,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.Calendar;
 import java.util.Date;
@@ -43,6 +43,19 @@ public class ElectricEpcDevice extends BaseDevice {
     @Value("${epc.buildingId}")
     private String buildingId;
 
+    @Value("${epc.gcId}")
+    private String gcId;
+
+    @Value("${not-calculate.projectId}")
+    private List<String> notCalculateProjectList;
+
+    private boolean skipCalc;
+
+    @PostConstruct
+    public void init(){
+        skipCalc = notCalculateProjectList.contains(gcId);
+    }
+
     @Override
     public void sendMessage(DeviceMessage dm) {
         if (dm != null) {
@@ -69,7 +82,7 @@ public class ElectricEpcDevice extends BaseDevice {
                     try {
                         if (Objects.equals(funcId, "0")) {
                             String paramName = deviceMessage.getParamName();
-                            if (Objects.equals(paramName, "wD_shangyixiaoshinenghao")) {
+                            if (skipCalc || Objects.equals(paramName, "wD_shangyixiaoshinenghao")) {
                                 // 上一小时能耗
                                 String tableName = month + "_servicedata_" + buildingId + "_t1";
                                 ElectricDataVo electricDataVo = serviceDataMapper.queryElectricData(tableName, sign, funcId);
