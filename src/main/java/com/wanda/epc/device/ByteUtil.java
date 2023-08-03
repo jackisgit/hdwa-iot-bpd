@@ -449,7 +449,7 @@ public class ByteUtil {
      * @return
      */
     public static String intToBinary(int i) {
-        return Integer.toBinaryString(i);
+        return decimalToBinary(i, 16);
     }
 
     /**

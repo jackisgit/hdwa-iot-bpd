@@ -63,9 +63,15 @@ public class BHBpdDevice extends BaseDevice{
     private static int registerTypeId = 3;
 
     /***
-     * 数据类型
+     * 数据类型 遥测点 float
      */
-    private static int dataTypeId = 4;
+    private static int dataTypeId_yaoce = 4;
+
+
+    /***
+     * 数据类型 遥信点 二进制
+     */
+    private static int dataTypeId_yaoxin = 1;
 
     /***
      * 设备号
@@ -73,9 +79,14 @@ public class BHBpdDevice extends BaseDevice{
     private static int unitId = 1;
 
     /***
-     * 线圈长度
+     * 线圈长度 遥测点 2
      */
-    private static int quantity = 2;
+    private static int quantity_yaoce = 2;
+
+    /***
+     * 线圈长度 遥信点 1
+     */
+    private static int quantity_yaoxin = 1;
 
 
     @PostConstruct
@@ -100,12 +111,25 @@ public class BHBpdDevice extends BaseDevice{
         Set<String> outParamIdSet = deviceParamListMap.keySet();
         for (String  outParam :outParamIdSet) {
             try {
-                if (outParam.contains(serverIp)) {
+                if (outParam.contains(serverIp)){
                     String[] split = outParam.split("_");
-                    if (split.length == 2) {
-                        Integer address = Integer.valueOf(split[1]);
-                        String value = String.valueOf(readDevInfo(registerTypeId, dataTypeId, address, unitId, quantity));
-                        DeviceMessage deviceMessage = deviceParamMap.get(serverIp + "_" + address);
+                    //遥测点  modbusIp_寄存器地址
+                    if (split.length==2){
+                        Integer address = Integer.valueOf(split[1]) +1;
+                        String value = String.valueOf(readDevInfo(registerTypeId, dataTypeId_yaoce, address, unitId, quantity_yaoce));
+                        DeviceMessage deviceMessage = deviceParamMap.get(serverIp + "_" + (address-1));
+                        if (deviceMessage != null) {
+                            deviceMessage.setValue(value);
+                            sendMessage(deviceMessage);
+                            logger.info("【百货变电所】采集到{}的值为{}", outParam, value);
+                        }
+                    }
+                    //遥信点 modbusIp_寄存器地址_bit位
+                    else if (split.length == 3){
+                        Integer address = Integer.valueOf(split[1]) +1;
+                        String value = String.valueOf(readDevInfo(registerTypeId, dataTypeId_yaoxin, address, unitId, quantity_yaoxin));
+                        value = String.valueOf(value.charAt(Integer.valueOf(split[2])));
+                        DeviceMessage deviceMessage = deviceParamMap.get(serverIp + "_"+(address-1));
                         if (deviceMessage != null) {
                             deviceMessage.setValue(value);
                             sendMessage(deviceMessage);
@@ -117,7 +141,7 @@ public class BHBpdDevice extends BaseDevice{
                 logger.info("【百货变电所】采集{}号地址数据失败:{}", outParam, e.getMessage());
             }
         }
-            return false;
+        return false;
     }
 
     @Override

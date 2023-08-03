@@ -11,9 +11,6 @@ mqtt:
   sendtopic: project/gcId/report
   setdownTopic: cloud/gcid/setdown
 spring:
-  profiles:
-    active: zt
-    #redis配置
   redis:
     host: 10.32.11.253
     port: 16379
