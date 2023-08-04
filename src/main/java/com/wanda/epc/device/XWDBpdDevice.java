@@ -118,7 +118,7 @@ public class XWDBpdDevice extends BaseDevice{
                     if (split.length==2){
                         Integer address = Integer.valueOf(split[1]) +1;
                         String value = String.valueOf(readDevInfo(registerTypeId, dataTypeId_yaoce, address, unitId, quantity_yaoce));
-                        DeviceMessage deviceMessage = deviceParamMap.get(serverIp + "_" + (address-1));
+                        DeviceMessage deviceMessage = deviceParamMap.get(outParam);
                         if (deviceMessage != null) {
                             deviceMessage.setValue(value);
                             sendMessage(deviceMessage);
@@ -130,7 +130,7 @@ public class XWDBpdDevice extends BaseDevice{
                         Integer address = Integer.valueOf(split[1]) +1;
                         String value = String.valueOf(readDevInfo(registerTypeId, dataTypeId_yaoxin, address, unitId, quantity_yaoxin));
                         value = String.valueOf(value.charAt(Integer.valueOf(split[2])));
-                        DeviceMessage deviceMessage = deviceParamMap.get(serverIp + "_"+(address-1));
+                        DeviceMessage deviceMessage = deviceParamMap.get(outParam);
                         if (deviceMessage != null) {
                             deviceMessage.setValue(value);
                             sendMessage(deviceMessage);
