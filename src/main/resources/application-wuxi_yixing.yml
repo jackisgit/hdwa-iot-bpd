@@ -24,14 +24,14 @@ db:
   #  电压
   electric:
     driver-class-name: com.mysql.jdbc.Driver
-    jdbc-url: jdbc:mysql://10.70.17.56:3306/zz_originaldata?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&useSSL=false&rewriteBatchedStatements=true
+    jdbc-url: jdbc:mysql://10.70.17.20:3306/zz_originaldata?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&useSSL=false&rewriteBatchedStatements=true
     username: pbsage
     password: 123456
 
   #  上一小时能耗
   service:
     driver-class-name: com.mysql.jdbc.Driver
-    jdbc-url: jdbc:mysql://10.70.17.56:3306/zz_servicedata?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&useSSL=false&rewriteBatchedStatements=true
+    jdbc-url: jdbc:mysql://10.70.17.20:3306/zz_servicedata?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&useSSL=false&rewriteBatchedStatements=true
     username: pbsage
     password: 123456
 
