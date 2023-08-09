@@ -1,7 +1,7 @@
 # 环境配置
 spring:
   profiles:
-    active: maanshan_taibailu
+    active: wuxi_yixing
 
 # web访问端口号
 server:
@@ -23,3 +23,6 @@ beanName: electricEpcDevice
 
 not-calculate:
   projectId: 3405040030
+
+full-sync:
+  cron: 15 0/4 * * * ?
