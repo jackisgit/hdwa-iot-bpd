@@ -27,3 +27,6 @@ beanName: electricEpcDevice
 
 not-calculate:
   projectId: 3405040030
+
+full-sync:
+  cron: 15 0/4 * * * ?
