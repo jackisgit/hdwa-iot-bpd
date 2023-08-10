@@ -2,6 +2,10 @@
 spring:
   profiles:
     active: maanshan_taibailu
+  task:
+    scheduling:
+      pool:
+        size: 2
 
 # web访问端口号
 server:
@@ -17,7 +21,7 @@ epc:
   gatewayId: BPDLY
   threadNum: 30
   subsystem: bpd/
-  cron: 0 0/2 * * * ?
+  cron: 0 0/1 * * * ?
 
 beanName: electricEpcDevice
 
