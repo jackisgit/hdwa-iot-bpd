@@ -15,3 +15,6 @@ epc:
   cron: 0 0/2 * * * ?
 
 beanName: opcCommunication
+
+full-sync:
+  cron: 15 0/4 * * * ?
