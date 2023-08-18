@@ -49,11 +49,17 @@ public class ElectricEpcDevice extends BaseDevice {
     @Value("${not-calculate.projectId}")
     private List<String> notCalculateProjectList;
 
+    @Value("${not-defaultValue.projectId}")
+    private List<String> notDefaultValueProjectList;
+
     private boolean skipCalc;
+
+    private boolean isDefaultValue;
 
     @PostConstruct
     public void init(){
         skipCalc = notCalculateProjectList.contains(gcId);
+        isDefaultValue = !notDefaultValueProjectList.contains(gcId);
     }
 
     @Override
@@ -113,10 +119,12 @@ public class ElectricEpcDevice extends BaseDevice {
                         }
                         if (Objects.isNull(data)) {
                             log.error("点位在数据库中无法查到对应值，请查证sign: [{}]，funcid: [{}]", sign, funcId);
-                            // 默认值0
-                            data = 0.0;
+                            if (isDefaultValue) {
+                                // 默认值0
+                                data = 0.0;
+                            }
                         }
-                        deviceMessage.setValue(String.format("%.2f", data));
+                        deviceMessage.setValue(Objects.isNull(data) ? null : String.format("%.2f", data));
                         sendMessage(deviceMessage);
                         log.info("采集到点位{}的值：{}", key, deviceMessage.getValue());
                     } catch (Exception e) {
