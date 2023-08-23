@@ -225,7 +225,7 @@ public class XWDBpdDevice extends BaseDevice{
     private static Object readDataByType(ByteBuf buf, int type) {
         switch (type) {
             case 1: // 二进制
-                return ByteUtil.intToBinary(buf.readShort());
+                return ByteUtil.intToBinary(buf.readUnsignedShort());
             case 2: // 整形
                 return buf.readShort();
             case 6: // float

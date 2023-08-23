@@ -505,7 +505,7 @@ public class ByteUtil {
         for(int i = size-1;i >= 0; i--){
             binStr.append(num >>> i & 1);
         }
-        return binStr.toString();
+        return binStr.reverse().toString();
     }
 
     public static void main(String[] args) {
