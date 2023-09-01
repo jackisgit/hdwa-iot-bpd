@@ -57,7 +57,7 @@ public class ElectricEpcDevice extends BaseDevice {
     private boolean isDefaultValue;
 
     @PostConstruct
-    public void init(){
+    public void init() {
         skipCalc = notCalculateProjectList.contains(gcId);
         isDefaultValue = !notDefaultValueProjectList.contains(gcId);
     }
@@ -153,25 +153,47 @@ public class ElectricEpcDevice extends BaseDevice {
 
     private Double getElectricData(String sign, String funcId) {
         String month = DateUtil.format(new Date(), "yyyyMM");
-        String tableName = "electriccurrentdata_" + buildingId;
-        ElectricDataVo electricDataVo = electricDataMapper.queryElectricData(tableName, sign, funcId);
-        if (null != electricDataVo) {
-            return electricDataVo.getData();
+        String tableName;
+        ElectricDataVo electricDataVo;
+        try {
+            tableName = "electriccurrentdata_" + buildingId;
+            electricDataVo = electricDataMapper.queryElectricData(tableName, sign, funcId);
+            if (null != electricDataVo) {
+                return electricDataVo.getData();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            log.error(e.getMessage(), e);
         }
-        String monthTableName = month + "_monthdata_" + buildingId;
-        electricDataVo = electricDataMapper.queryMonthData(monthTableName, sign, funcId);
-        if (null != electricDataVo) {
-            return electricDataVo.getData();
+        try {
+            tableName = month + "_monthdata_" + buildingId;
+            electricDataVo = electricDataMapper.queryMonthData(tableName, sign, funcId);
+            if (null != electricDataVo) {
+                return electricDataVo.getData();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            log.error(e.getMessage(), e);
         }
-        String serviceTableName = month + "_servicedata_" + buildingId + "_t1";
-        electricDataVo = serviceDataMapper.queryElectricData(serviceTableName, sign, funcId);
-        if (null != electricDataVo) {
-            return electricDataVo.getData();
+        try {
+            tableName = month + "_servicedata_" + buildingId + "_t1";
+            electricDataVo = serviceDataMapper.queryElectricData(tableName, sign, funcId);
+            if (null != electricDataVo) {
+                return electricDataVo.getData();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            log.error(e.getMessage(), e);
         }
-        tableName = "discretedata_" + buildingId;
-        electricDataVo = electricDataMapper.queryDiscretedata(tableName, sign, funcId);
-        if (null != electricDataVo) {
-            return electricDataVo.getData();
+        try {
+            tableName = "discretedata_" + buildingId;
+            electricDataVo = electricDataMapper.queryDiscretedata(tableName, sign, funcId);
+            if (null != electricDataVo) {
+                return electricDataVo.getData();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            log.error(e.getMessage(), e);
         }
         return null;
     }
