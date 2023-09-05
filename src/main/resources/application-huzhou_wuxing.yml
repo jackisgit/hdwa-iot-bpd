@@ -1,13 +1,13 @@
 # spring配置
 spring:
   redis:
-    host: 10.32.11.253
+    host: 127.0.0.1
     port: 16379
     password:
 
 # mqtt配置
 mqtt:
-  hostUrl: tcp://10.32.11.253:1883
+  hostUrl: tcp://127.0.0.1:1883
   username: admin
   password: wanda@1234
   client-id: IOT-EPC-Pj${epc.gcId}-BPD
@@ -21,8 +21,12 @@ mqtt:
 
 epc:
   # 广场id
-  gcId: 3208120110
+  gcId: 3305021010
 
 modbus:
-  serverIP: 10.32.11.142
-  port: 503
+  serverIP: 192.168.12.11
+  port: 502
+  registerTypeId: 2
+  dataTypeId_yaoce: 4
+  unitId: 1
+  quantity_yaoce: 2

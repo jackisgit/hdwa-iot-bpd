@@ -1,7 +1,7 @@
 # 环境配置
 spring:
   profiles:
-    active: huaian_shuidukou
+    active: huzhou_wuxing
 
 # web访问端口号
 server:
@@ -14,4 +14,7 @@ epc:
   subsystem: gypd/
   cron: 0 0/1 * * * ?
 
-beanName: OtisTcpZT
+beanName: bpdDevice
+
+full-sync:
+  cron: 15 0/4 * * * ?
