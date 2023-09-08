@@ -19,8 +19,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import javax.annotation.PostConstruct;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
@@ -117,11 +119,13 @@ public class DWDBpdDevice extends BaseDevice{
                 if (split.length==2){
                     Integer address = Integer.valueOf(split[1]) +1;
                     String value = String.valueOf(readDevInfo(registerTypeId, dataTypeId_yaoce, address, unitId, quantity_yaoce));
-                    DeviceMessage deviceMessage = deviceParamMap.get(outParam);
-                    if (deviceMessage != null) {
-                        deviceMessage.setValue(value);
-                        sendMessage(deviceMessage);
-                        logger.info("【东万达变电所】采集到{}的值为{}", outParam, value);
+                    List<DeviceMessage> deviceMessagesList = deviceParamListMap.get(outParam);
+                    if (!CollectionUtils.isEmpty(deviceMessagesList)){
+                        for (DeviceMessage deviceMessage : deviceMessagesList) {
+                            deviceMessage.setValue(value);
+                            sendMessage(deviceMessage);
+                            logger.info("【东万达变电所】采集到{}的值为{}", outParam, value);
+                        }
                     }
                 }
                 //遥信点 modbusIp_寄存器地址_bit位
@@ -129,11 +133,13 @@ public class DWDBpdDevice extends BaseDevice{
                     Integer address = Integer.valueOf(split[1]) +1;
                     String value = String.valueOf(readDevInfo(registerTypeId, dataTypeId_yaoxin, address, unitId, quantity_yaoxin));
                     value = String.valueOf(value.charAt(Integer.valueOf(split[2])));
-                    DeviceMessage deviceMessage = deviceParamMap.get(outParam);
-                    if (deviceMessage != null) {
-                        deviceMessage.setValue(value);
-                        sendMessage(deviceMessage);
-                        logger.info("【东万达变电所】采集到{}的值为{}", outParam, value);
+                    List<DeviceMessage> deviceMessagesList = deviceParamListMap.get(outParam);
+                    if (!CollectionUtils.isEmpty(deviceMessagesList)){
+                        for (DeviceMessage deviceMessage : deviceMessagesList) {
+                            deviceMessage.setValue(value);
+                            sendMessage(deviceMessage);
+                            logger.info("【东万达变电所】采集到{}的值为{}", outParam, value);
+                        }
                     }
                 }
             }
