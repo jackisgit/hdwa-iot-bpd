@@ -13,12 +13,6 @@ import org.springframework.scheduling.annotation.Scheduled;
 import javax.annotation.PostConstruct;
 import java.util.Map;
 
-/**
- * @program: iot_epc
- * @description: 变压器采集
- * @author: liuruishuo
- * @create: 2022-11-08 17:07
- **/
 @Slf4j
 @Configuration
 @EnableScheduling
