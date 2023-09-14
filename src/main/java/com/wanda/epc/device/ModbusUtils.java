@@ -85,15 +85,19 @@ public class ModbusUtils {
         // SerialPortWrapperImpl wrapper = new SerialPortWrapperImpl("COM2", 9600,SerialPort.DATABITS_8, SerialPort.STOPBITS_1, SerialPort.PARITY_NONE, 0, 0);
         SerialPortWrapperImpl wrapper = new SerialPortWrapperImpl(portName, baudRate,
                 dataBits, stopBits, parity, 0, 0);
+        log.info("开始创建RtuMaster---------------");
         ModbusMaster master = modbusFactory.createRtuMaster(wrapper);
+        log.info("创建RtuMaster完毕---------------");
         try {
             //设置超时时间
             master.setTimeout(1000);
             //设置重连次数
             master.setRetries(3);
             //初始化
+            log.info("RtuMaster初始化开始---------------");
             master.init();
-        } catch (ModbusInitException e) {
+            log.info("RtuMaster初始化完毕---------------");
+        } catch (Exception e) {
             log.error("串口连接异常~");
             e.printStackTrace();
         }
