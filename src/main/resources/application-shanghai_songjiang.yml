@@ -2,8 +2,8 @@
 spring:
   redis:
     host: 127.0.0.1
-    port: 16379
-    password:
+    port: 6379
+#    password:
 
 # mqtt配置
 mqtt:
@@ -21,12 +21,11 @@ mqtt:
 
 epc:
   # 广场id
-  gcId: 3305021010
+  gcId: Pj3101170040
 
 modbus:
-  serverIP: 192.168.12.11
-  port: 502
-  registerTypeId: 2
-  dataTypeId_yaoce: 4
-  unitId: 1
-  quantity_yaoce: 2
+  portName: COM3
+  baudRate: 9600
+  dataBits: 8
+  stopBits: 1
+  parity: 0

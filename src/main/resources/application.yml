@@ -1,7 +1,7 @@
 # 环境配置
 spring:
   profiles:
-    active: huzhou_wuxing
+    active: shanghai_songjiang
 
 # web访问端口号
 server:
