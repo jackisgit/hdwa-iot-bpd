@@ -160,6 +160,8 @@ public class BpdDevice extends BaseDevice {
                 ReferenceCountUtil.release(discreteInputsResponse);
             }
         } else if (registerTypeId == 3) {// 读写寄存器(HOLDING REGISTER)
+            address = address -  40000;
+            log.info("读写寄存器读取数据入参为【address：{}；quantity：{}；unitId：{}】", address, quantity, unitId);
             CompletableFuture<ReadHoldingRegistersResponse> future = master
                     .sendRequest(new ReadHoldingRegistersRequest(address, Math.max(1, quantity)), unitId);
             ReadHoldingRegistersResponse readHoldingRegistersResponse = future.get();// 工具类做的同步返回.实际使用推荐结合业务进行异步处理

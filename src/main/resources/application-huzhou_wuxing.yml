@@ -26,7 +26,7 @@ epc:
 modbus:
   serverIP: 192.168.12.11
   port: 502
-  registerTypeId: 2
+  registerTypeId: 3
   dataTypeId_yaoce: 4
   unitId: 1
   quantity_yaoce: 2
