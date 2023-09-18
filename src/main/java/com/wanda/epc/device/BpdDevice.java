@@ -1,7 +1,6 @@
 package com.wanda.epc.device;
 
 import com.serotonin.modbus4j.ModbusMaster;
-import com.serotonin.modbus4j.code.DataType;
 import com.serotonin.modbus4j.msg.ReadCoilsRequest;
 import com.serotonin.modbus4j.msg.ReadCoilsResponse;
 import com.serotonin.modbus4j.msg.ReadHoldingRegistersRequest;
@@ -9,7 +8,6 @@ import com.serotonin.modbus4j.msg.ReadHoldingRegistersResponse;
 import com.wanda.epc.param.DeviceMessage;
 import io.netty.buffer.ByteBuf;
 import lombok.extern.slf4j.Slf4j;
-import lombok.val;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -30,31 +28,32 @@ public class BpdDevice extends BaseDevice {
     ModbusConfig modbusConfig;
 
     private static Object result = null;
-
+    @Autowired
+    ModbusRTU modbusRTU;
 
 
     @PostConstruct
     public void init() {
 
         try {
-            log.info("初始化开始---------------");
-            processData();
-            master = ModbusUtils.getSerialPortRtuMaster(modbusConfig.getPortName(), modbusConfig.baudRate,
-                    modbusConfig.dataBits, modbusConfig.stopBits, modbusConfig.getParity());
-//            val number = ModbusUtils.readHoldingRegister(master, 1, 2,  DataType.FOUR_BYTE_FLOAT).intValue();
-            /**
-             *  slaveId = deviceId
-             *  numberOfRegisters = 寄存器个数
-             */
-            ReadHoldingRegistersRequest request = new ReadHoldingRegistersRequest(1, 1, 120);
-            log.info("开始读取寄存器内容");
-            ReadHoldingRegistersResponse response = (ReadHoldingRegistersResponse)master.send(request);
-            if (response.isException()) {
-                log.info("读寄存器内容异常:{}", response.getExceptionMessage());
-                log.info("读寄存器内容异常");
-            } else {
-                log.info("查询出的数据为{}", Arrays.toString(response.getShortData()));
-            }
+            modbusRTU.read("COM3", 1,  120);
+//            log.info("初始化开始---------------");
+//            master = ModbusUtils.getSerialPortRtuMaster(modbusConfig.getPortName(), modbusConfig.baudRate,
+//                    modbusConfig.dataBits, modbusConfig.stopBits, modbusConfig.getParity());
+////            val number = ModbusUtils.readHoldingRegister(master, 1, 2,  DataType.FOUR_BYTE_FLOAT).intValue();
+//            /**
+//             *  slaveId = deviceId
+//             *  numberOfRegisters = 寄存器个数
+//             */
+//            ReadHoldingRegistersRequest request = new ReadHoldingRegistersRequest(1, 1, 6);
+//            log.info("开始读取寄存器内容");
+//            ReadHoldingRegistersResponse response = (ReadHoldingRegistersResponse)master.send(request);
+//            if (response.isException()) {
+//                log.info("读寄存器内容异常:{}", response.getExceptionMessage());
+//                log.info("读寄存器内容异常");
+//            } else {
+//                log.info("查询出的数据为{}", Arrays.toString(response.getShortData()));
+//            }
         } catch (Exception e) {
             log.error("读寄存器内容异常：", e);
         }
