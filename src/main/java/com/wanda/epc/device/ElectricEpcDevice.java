@@ -162,7 +162,7 @@ public class ElectricEpcDevice extends BaseDevice {
                 return electricDataVo.getData();
             }
         } catch (Exception e) {
-            e.printStackTrace();
+//            e.printStackTrace();
             log.error(e.getMessage(), e);
         }
         try {
@@ -172,7 +172,7 @@ public class ElectricEpcDevice extends BaseDevice {
                 return electricDataVo.getData();
             }
         } catch (Exception e) {
-            e.printStackTrace();
+//            e.printStackTrace();
             log.error(e.getMessage(), e);
         }
         try {
@@ -182,7 +182,7 @@ public class ElectricEpcDevice extends BaseDevice {
                 return electricDataVo.getData();
             }
         } catch (Exception e) {
-            e.printStackTrace();
+//            e.printStackTrace();
             log.error(e.getMessage(), e);
         }
         try {
@@ -192,7 +192,7 @@ public class ElectricEpcDevice extends BaseDevice {
                 return electricDataVo.getData();
             }
         } catch (Exception e) {
-            e.printStackTrace();
+//            e.printStackTrace();
             log.error(e.getMessage(), e);
         }
         return null;
