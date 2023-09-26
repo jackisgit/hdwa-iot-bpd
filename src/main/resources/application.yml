@@ -16,5 +16,3 @@ epc:
 
 beanName: bpdDevice
 
-full-sync:
-  cron: 15 0/4 * * * ?

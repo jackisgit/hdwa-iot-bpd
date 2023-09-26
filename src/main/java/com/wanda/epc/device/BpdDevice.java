@@ -1,25 +1,31 @@
 package com.wanda.epc.device;
 
 import com.serotonin.modbus4j.ModbusMaster;
-import com.serotonin.modbus4j.code.DataType;
 import com.serotonin.modbus4j.msg.ReadCoilsRequest;
 import com.serotonin.modbus4j.msg.ReadCoilsResponse;
 import com.serotonin.modbus4j.msg.ReadHoldingRegistersRequest;
 import com.serotonin.modbus4j.msg.ReadHoldingRegistersResponse;
 import com.wanda.epc.param.DeviceMessage;
-import io.netty.buffer.ByteBuf;
 import lombok.extern.slf4j.Slf4j;
-import lombok.val;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
+import org.springframework.util.CollectionUtils;
 import javax.annotation.PostConstruct;
 import java.util.Arrays;
-import java.util.Set;
+import java.util.List;
 
+/**
+ * @description: 上海松江变配电采集器
+ * @author LiuRS
+ * @date: 2023/9/26 10:18
+ */
 @Slf4j
 @Service
 public class BpdDevice extends BaseDevice {
+
+    private final static Logger logger = LoggerFactory.getLogger(BpdDevice.class);
 
     @Autowired
     private CommonDevice commonDevice;
@@ -29,32 +35,13 @@ public class BpdDevice extends BaseDevice {
     @Autowired
     ModbusConfig modbusConfig;
 
-    private static Object result = null;
-
-
-
     @PostConstruct
     public void init() {
 
         try {
             log.info("初始化开始---------------");
-            processData();
             master = ModbusUtils.getSerialPortRtuMaster(modbusConfig.getPortName(), modbusConfig.baudRate,
                     modbusConfig.dataBits, modbusConfig.stopBits, modbusConfig.getParity());
-//            val number = ModbusUtils.readHoldingRegister(master, 1, 2,  DataType.FOUR_BYTE_FLOAT).intValue();
-            /**
-             *  slaveId = deviceId
-             *  numberOfRegisters = 寄存器个数
-             */
-            ReadHoldingRegistersRequest request = new ReadHoldingRegistersRequest(1, 1, 120);
-            log.info("开始读取寄存器内容");
-            ReadHoldingRegistersResponse response = (ReadHoldingRegistersResponse)master.send(request);
-            if (response.isException()) {
-                log.info("读寄存器内容异常:{}", response.getExceptionMessage());
-                log.info("读寄存器内容异常");
-            } else {
-                log.info("查询出的数据为{}", Arrays.toString(response.getShortData()));
-            }
         } catch (Exception e) {
             log.error("读寄存器内容异常：", e);
         }
@@ -70,23 +57,133 @@ public class BpdDevice extends BaseDevice {
 
     @Override
     public boolean processData() {
-        Set<String> outParamIdSet = deviceParamListMap.keySet();
-        for (String outParam : outParamIdSet) {
-            try {
-                Integer address = Integer.valueOf(outParam);
-                log.info("address为：{}", address);
-//                String value = String.valueOf(readDevInfo(registerTypeId, dataTypeId_yaoce, address, unitId, quantity_yaoce));
-                String value = "";
-//                DeviceMessage deviceMessage = deviceParamMap.get(outParam);
-//                if (deviceMessage != null) {
-//                    deviceMessage.setValue(value);
-//                    sendMessage(deviceMessage);
-//                }
-                log.info("采集到{}的值为: {}", outParam, value);
-            } catch (Exception e) {
-                log.info("采集{}号地址数据失败: {}", outParam, e.getMessage());
+        try {
+            ReadHoldingRegistersRequest request = new ReadHoldingRegistersRequest(1, 0, 120);
+            ReadHoldingRegistersResponse response = (ReadHoldingRegistersResponse)master.send(request);
+            if (! response.isException()) {
+                short[] shortData = response.getShortData();
+                log.info("查询出地址：01，功能码：03的数据为{}", Arrays.toString(response.getShortData()));
+                for (int i =0; i <120; i++){
+                    String value = String.valueOf(shortData[i]);
+                    List<DeviceMessage> deviceMessagesList = deviceParamListMap.get("1_"+i);
+                    if (!CollectionUtils.isEmpty(deviceMessagesList)){
+                        for (DeviceMessage deviceMessage : deviceMessagesList) {
+                            deviceMessage.setValue(value);
+                            sendMessage(deviceMessage);
+                            logger.info("采集到{}【{}】的值为{}", deviceMessage.getEqId(), deviceMessage.getParamName(), value);
+                        }
+                    }
+                }
+            } else {
+                logger.info("读地址：01，功能码：03内容异常:{}", response.getExceptionMessage());
             }
+        } catch (Exception e) {
+            logger.info("读取地址：01，功能码：03异常:{}");
         }
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+        try {
+            ReadHoldingRegistersRequest request = new ReadHoldingRegistersRequest(2, 0, 120);
+            ReadHoldingRegistersResponse response = (ReadHoldingRegistersResponse)master.send(request);
+            if (! response.isException()) {
+                short[] shortData = response.getShortData();
+                log.info("查询出地址：02，功能码：03的数据为{}", Arrays.toString(response.getShortData()));
+                for (int i =0; i <40; i++){
+                    String value = String.valueOf(shortData[i]);
+                    List<DeviceMessage> deviceMessagesList = deviceParamListMap.get("2_"+i);
+                    if (!CollectionUtils.isEmpty(deviceMessagesList)){
+                        for (DeviceMessage deviceMessage : deviceMessagesList) {
+                            deviceMessage.setValue(value);
+                            sendMessage(deviceMessage);
+                            logger.info("采集到{}【{}】的值为{}", deviceMessage.getEqId(), deviceMessage.getParamName(), value);
+                        }
+                    }
+                }
+            } else {
+                logger.info("读地址：02，功能码：03内容异常:{}", response.getExceptionMessage());
+            }
+        } catch (Exception e) {
+            logger.info("读取地址：02，功能码：03异常:{}");
+        }
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+        try {
+            ReadHoldingRegistersRequest request = new ReadHoldingRegistersRequest(4, 0, 120);
+            ReadHoldingRegistersResponse response = (ReadHoldingRegistersResponse)master.send(request);
+            if (! response.isException()) {
+                short[] shortData = response.getShortData();
+                log.info("查询出地址：04，功能码：03的数据为{}", Arrays.toString(response.getShortData()));
+                for (int i =0; i <57; i++){
+                    String value = String.valueOf(shortData[i]);
+                    List<DeviceMessage> deviceMessagesList = deviceParamListMap.get("4_"+i);
+                    if (!CollectionUtils.isEmpty(deviceMessagesList)){
+                        for (DeviceMessage deviceMessage : deviceMessagesList) {
+                            deviceMessage.setValue(value);
+                            sendMessage(deviceMessage);
+                            logger.info("采集到{}【{}】的值为{}", deviceMessage.getEqId(), deviceMessage.getParamName(), value);
+                        }
+                    }
+                }
+            } else {
+                logger.info("读取地址：04，功能码：03内容异常:{}", response.getExceptionMessage());
+            }
+        } catch (Exception e) {
+            logger.info("读取地址：04，功能码：03异常:{}");
+        }
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+        try {
+            ReadCoilsRequest request = new ReadCoilsRequest(3, 0, 120);
+            ReadCoilsResponse response = (ReadCoilsResponse)master.send(request);
+            if (! response.isException()) {
+                boolean[] booleanData = response.getBooleanData();
+                log.info("查询出地址：03，功能码：01的数据为{}", Arrays.toString(booleanData));
+                for (int i =0; i < 120; i++){
+                    String value = String.valueOf(booleanData[i]);
+                    List<DeviceMessage> deviceMessagesList = deviceParamListMap.get("3_"+i);
+                    if (!CollectionUtils.isEmpty(deviceMessagesList)){
+                        for (DeviceMessage deviceMessage : deviceMessagesList) {
+                            deviceMessage.setValue(value);
+                            sendMessage(deviceMessage);
+                            logger.info("采集到{}【{}】的值为{}", deviceMessage.getEqId(), deviceMessage.getParamName(), value);
+                        }
+                    }
+                }
+            } else {
+                logger.info("读取地址：03，功能码：01内容异常:{}", response.getExceptionMessage());
+            }
+        } catch (Exception e) {
+            logger.info("读取地址：03，功能码：01异常:{}");
+        }
+        ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+        try {
+            ReadCoilsRequest request = new ReadCoilsRequest(5, 0, 120);
+            ReadCoilsResponse response = (ReadCoilsResponse)master.send(request);
+            if (! response.isException()) {
+                boolean[] booleanData = response.getBooleanData();
+                log.info("查询出地址：05，功能码：01的数据为{}", Arrays.toString(booleanData));
+                for (int i =0; i <16; i++){
+                    String value = String.valueOf(booleanData[i]).equals("true") ? "1" : "0";
+                    List<DeviceMessage> deviceMessagesList = deviceParamListMap.get("5_"+i);
+                    if (!CollectionUtils.isEmpty(deviceMessagesList)){
+                        for (DeviceMessage deviceMessage : deviceMessagesList) {
+                            deviceMessage.setValue(value);
+                            sendMessage(deviceMessage);
+                            logger.info("采集到{}【{}】的值为{}", deviceMessage.getEqId(), deviceMessage.getParamName(), value);
+                        }
+                    }
+                }
+            } else {
+                logger.info("读取地址：05，功能码：01内容异常:{}", response.getExceptionMessage());
+            }
+        } catch (Exception e) {
+            logger.info("读取地址：05，功能码：01异常:{}");
+        }
+
         return false;
     }
 
@@ -95,66 +192,9 @@ public class BpdDevice extends BaseDevice {
     }
 
     @Override
-    public boolean processData(String... obj) throws Exception {
+    public boolean processData(String... obj)  {
         return false;
     }
 
-
-    /**
-     * @Param registerTypeId 寄存器类型
-     * @Param dataTypeId 数据类型
-     * @Param address 寄存器地址
-     * @Param unitId 设备号
-     * @Param quantity 寄存器个数
-     */
-    public static Object readDevInfo(int registerTypeId, int dataTypeId, int address, int unitId, int quantity) throws Exception {
-        //读线圈
-        if (registerTypeId == 1) {
-            ReadCoilsRequest request = new ReadCoilsRequest(unitId, 0, quantity);
-            ReadCoilsResponse response = (ReadCoilsResponse)master.send(request);
-            if (response.isException()) {
-                log.info("读线圈内容异常:{}", response.getExceptionMessage());
-            } else {
-                log.info("查询出的数据为{}", Arrays.toString(response.getShortData()));
-            }
-        }
-        //读保持寄存器
-        if (registerTypeId == 3) {
-            ReadHoldingRegistersRequest request = new ReadHoldingRegistersRequest(unitId, 0, quantity);
-            log.info("开始读取寄存器内容");
-            ReadHoldingRegistersResponse response = (ReadHoldingRegistersResponse)master.send(request);
-            if (response.isException()) {
-                log.info("读寄存器内容异常:{}", response.getExceptionMessage());
-            } else {
-                log.info("查询出的数据为{}", Arrays.toString(response.getData()));
-            }
-        }
-        return null;
-    }
-
-    private static Object readDataByType(ByteBuf buf, int type) {
-        switch (type) {
-            case 1: // 二进制
-                return ByteUtil.intToBinary(buf.readUnsignedShort());
-            case 2: // 整形
-                return buf.readShort();
-            case 6: // float
-                return buf.readShort();
-            case 4: // 浮点
-                return buf.readFloat();
-            case 5:
-                byte[] datasSwapped = new byte[4];
-                buf.readBytes(datasSwapped);
-                return ByteUtil.byte2floatSwapped(datasSwapped);
-            case 3: // 十六进制
-                byte[] bytes = new byte[buf.capacity()];
-                buf.readBytes(bytes, 0, buf.capacity());
-                return ByteUtil.byteArrToHexString(bytes, true);
-            default:
-                byte[] datas1 = new byte[buf.readableBytes()];
-                buf.readBytes(datas1);
-                return ByteUtil.byteArrToHexString(datas1);
-        }
-    }
 
 }

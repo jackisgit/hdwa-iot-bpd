@@ -1,16 +1,9 @@
-# spring配置
-spring:
-  redis:
-    host: 127.0.0.1
-    port: 16379
-#    password:
-
 # mqtt配置
 mqtt:
   hostUrl: tcp://127.0.0.1:1883
   username: admin
   password: wanda@1234
-  client-id: IOT-EPC-Pj${epc.gcId}-BPD
+  client-id: IOT-EPC-Pj3101170040-BPD
   cleanSession: true
   reconnect: true
   keepAlive: 100
@@ -19,13 +12,22 @@ mqtt:
   sendtopic: project/gcId/report
   setdownTopic: cloud/gcid/setdown
 
+spring:
+  redis:
+    host: 127.0.0.1
+    port: 16379
+#    password:
+
 epc:
   # 广场id
-  gcId: Pj3101170040
+  gcId: 3101170040
+  gatewayId: BPD
+  subsystem: pdjk
+  threadNum: 1
 
 modbus:
   portName: COM3
   baudRate: 9600
   dataBits: 8
   stopBits: 1
-  parity: 0
+  parity: 2
