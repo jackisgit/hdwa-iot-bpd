@@ -13,8 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import javax.annotation.PostConstruct;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
 /**
  * @description: 上海松江变配电采集器
@@ -31,6 +30,8 @@ public class BpdDevice extends BaseDevice {
     private CommonDevice commonDevice;
 
     private static ModbusMaster master;
+
+    private Map<String, String> closingMap;
 
     @Autowired
     ModbusConfig modbusConfig;
@@ -63,6 +64,7 @@ public class BpdDevice extends BaseDevice {
             if (! response.isException()) {
                 short[] shortData = response.getShortData();
                 log.info("查询出地址：01，功能码：03的数据为{}", Arrays.toString(response.getShortData()));
+                closingMap = new HashMap<>();
                 for (int i =0; i <120; i++){
                     String value = String.valueOf(shortData[i]);
                     List<DeviceMessage> deviceMessagesList = deviceParamListMap.get("1_"+i);
@@ -71,6 +73,7 @@ public class BpdDevice extends BaseDevice {
                             deviceMessage.setValue(value);
                             sendMessage(deviceMessage);
                             logger.info("采集到{}【{}】的值为{}", deviceMessage.getEqId(), deviceMessage.getParamName(), value);
+                            closingMap.put(String.valueOf(i), value);
                         }
                     }
                 }
@@ -183,8 +186,41 @@ public class BpdDevice extends BaseDevice {
         } catch (Exception e) {
             logger.info("读取地址：05，功能码：01异常:{}");
         }
-
+        closingStatus();
         return false;
+    }
+
+    /***
+     * 合闸状态判断
+     */
+    private void closingStatus(){
+        Set<String> outParamIdSet = deviceParamListMap.keySet();
+        for (String  outParam :outParamIdSet){
+            String[] split = outParam.split("_");
+            if (split.length == 3){
+                String uab = split[0];
+                String ubc = split[1];
+                String uca = split[2];
+                String uabValue = closingMap.get(uab);
+                String ubcValue = closingMap.get(ubc);
+                String ucaValue = closingMap.get(uca);
+                String value = "";
+                if (uabValue.equals("0") && ubcValue.equals("0") && ucaValue.equals("0")){
+                    value = "0";
+                }else {
+                    value = "1";
+                }
+                List<DeviceMessage> deviceMessagesList = deviceParamListMap.get(outParam);
+                if (!CollectionUtils.isEmpty(deviceMessagesList)){
+                    for (DeviceMessage deviceMessage : deviceMessagesList) {
+                        deviceMessage.setValue(value);
+                        sendMessage(deviceMessage);
+                        logger.info("采集分合闸状态{}的值为{}", deviceMessage.getEqId(), value);
+                    }
+                }
+            }
+        }
+        closingMap.clear();
     }
 
     @Override
