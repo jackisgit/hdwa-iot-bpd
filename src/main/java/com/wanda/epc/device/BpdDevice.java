@@ -1,5 +1,6 @@
 package com.wanda.epc.device;
 
+import cn.hutool.core.util.NumberUtil;
 import com.digitalpetri.modbus.master.ModbusTcpMaster;
 import com.digitalpetri.modbus.master.ModbusTcpMasterConfig;
 import com.digitalpetri.modbus.requests.ReadCoilsRequest;
@@ -19,7 +20,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
-import java.util.Set;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
 @Slf4j
@@ -89,19 +93,30 @@ public class BpdDevice extends BaseDevice {
 
     @Override
     public boolean processData() {
-        Set<String> outParamIdSet = deviceParamListMap.keySet();
-        for (String outParam : outParamIdSet) {
+        for (Map.Entry<String, List<DeviceMessage>> entry : deviceParamListMap.entrySet()) {
+            String outParam = entry.getKey();
+            List<DeviceMessage> deviceMessageList = entry.getValue();
             try {
                 Integer address = Integer.valueOf(outParam);
                 String value = String.valueOf(readDevInfo(registerTypeId, dataTypeId_yaoce, address, unitId, quantity_yaoce));
-                DeviceMessage deviceMessage = deviceParamMap.get(outParam);
-                if (deviceMessage != null) {
-                    deviceMessage.setValue(value);
+                for (DeviceMessage deviceMessage : deviceMessageList) {
+                    if (Objects.equals(deviceMessage.getParamName(), "breakerStatus")) {
+                        if (NumberUtil.isNumber(value) && NumberUtil.equals(NumberUtil.toBigDecimal(value), BigDecimal.ZERO)) {
+                            // 分闸
+                            deviceMessage.setValue("0");
+                        } else {
+                            // 合闸
+                            deviceMessage.setValue("1");
+                        }
+                        log.info("采集到{}分合闸的值为: {}", outParam, deviceMessage.getValue());
+                    } else {
+                        deviceMessage.setValue(value);
+                    }
                     sendMessage(deviceMessage);
                 }
                 log.info("采集到{}的值为: {}", outParam, value);
             } catch (Exception e) {
-                log.info("采集{}号地址数据失败: {}", outParam, e.getMessage());
+                log.error("采集{}号地址数据失败: {}", outParam, e.getMessage());
             }
         }
         return false;
@@ -160,7 +175,7 @@ public class BpdDevice extends BaseDevice {
                 ReferenceCountUtil.release(discreteInputsResponse);
             }
         } else if (registerTypeId == 3) {// 读写寄存器(HOLDING REGISTER)
-            address = address -  40000;
+            address = address - 40000;
             log.info("读写寄存器读取数据入参为【address：{}；quantity：{}；unitId：{}】", address, quantity, unitId);
             CompletableFuture<ReadHoldingRegistersResponse> future = master
                     .sendRequest(new ReadHoldingRegistersRequest(address, Math.max(1, quantity)), unitId);
