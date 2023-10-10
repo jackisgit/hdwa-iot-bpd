@@ -1,7 +1,7 @@
 # 环境配置
 spring:
   profiles:
-    active: baotou_qingshan
+    active: qiqihaer
   task:
     scheduling:
       pool:
