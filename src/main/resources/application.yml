@@ -1,7 +1,7 @@
 # 环境配置
 spring:
   profiles:
-    active: maanshan_taibailu
+    active: chongqing_wanzhou
 
 # web访问端口号
 server:
