@@ -84,6 +84,12 @@ public class ElectricEpcDevice extends BaseDevice {
             List<DeviceMessage> deviceMessageList = deviceParamListMap.get(key);
             if (CollectionUtil.isNotEmpty(deviceMessageList)) {
                 for (DeviceMessage deviceMessage : deviceMessageList) {
+//                    if (Objects.equals(deviceMessage.getParamName(), "breakerStatus")) {
+//                        deviceMessage.setValue("1");
+//                        sendMessage(deviceMessage);
+//                        log.info("采集到点位{}的值：{}", key, deviceMessage.getValue());
+//                        continue;
+//                    }
                     Double data = null;
                     try {
                         if (Objects.equals(funcId, "0")) {
