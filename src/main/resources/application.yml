@@ -1,7 +1,7 @@
 # 环境配置
 spring:
   profiles:
-    active: qiqihaer
+    active: lianyungang_haizhou
   task:
     scheduling:
       pool:
