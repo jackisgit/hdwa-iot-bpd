@@ -49,11 +49,17 @@ public class ElectricEpcDevice extends BaseDevice {
     @Value("${not-calculate.projectId}")
     private List<String> notCalculateProjectList;
 
+    @Value("${not-defaultValue.projectId}")
+    private List<String> notDefaultValueProjectList;
+
     private boolean skipCalc;
 
+    private boolean isDefaultValue;
+
     @PostConstruct
-    public void init(){
+    public void init() {
         skipCalc = notCalculateProjectList.contains(gcId);
+        isDefaultValue = !notDefaultValueProjectList.contains(gcId);
     }
 
     @Override
@@ -78,6 +84,12 @@ public class ElectricEpcDevice extends BaseDevice {
             List<DeviceMessage> deviceMessageList = deviceParamListMap.get(key);
             if (CollectionUtil.isNotEmpty(deviceMessageList)) {
                 for (DeviceMessage deviceMessage : deviceMessageList) {
+//                    if (Objects.equals(deviceMessage.getParamName(), "breakerStatus")) {
+//                        deviceMessage.setValue("1");
+//                        sendMessage(deviceMessage);
+//                        log.info("采集到点位{}的值：{}", key, deviceMessage.getValue());
+//                        continue;
+//                    }
                     Double data = null;
                     try {
                         if (Objects.equals(funcId, "0")) {
@@ -113,10 +125,12 @@ public class ElectricEpcDevice extends BaseDevice {
                         }
                         if (Objects.isNull(data)) {
                             log.error("点位在数据库中无法查到对应值，请查证sign: [{}]，funcid: [{}]", sign, funcId);
-                            // 默认值0
-                            data = 0.0;
+                            if (isDefaultValue) {
+                                // 默认值0
+                                data = 0.0;
+                            }
                         }
-                        deviceMessage.setValue(String.format("%.2f", data));
+                        deviceMessage.setValue(Objects.isNull(data) ? null : String.format("%.2f", data));
                         sendMessage(deviceMessage);
                         log.info("采集到点位{}的值：{}", key, deviceMessage.getValue());
                     } catch (Exception e) {
@@ -145,25 +159,47 @@ public class ElectricEpcDevice extends BaseDevice {
 
     private Double getElectricData(String sign, String funcId) {
         String month = DateUtil.format(new Date(), "yyyyMM");
-        String tableName = "electriccurrentdata_" + buildingId;
-        ElectricDataVo electricDataVo = electricDataMapper.queryElectricData(tableName, sign, funcId);
-        if (null != electricDataVo) {
-            return electricDataVo.getData();
+        String tableName;
+        ElectricDataVo electricDataVo;
+        try {
+            tableName = "electriccurrentdata_" + buildingId;
+            electricDataVo = electricDataMapper.queryElectricData(tableName, sign, funcId);
+            if (null != electricDataVo) {
+                return electricDataVo.getData();
+            }
+        } catch (Exception e) {
+//            e.printStackTrace();
+            log.error(e.getMessage(), e);
         }
-        String monthTableName = month + "_monthdata_" + buildingId;
-        electricDataVo = electricDataMapper.queryMonthData(monthTableName, sign, funcId);
-        if (null != electricDataVo) {
-            return electricDataVo.getData();
+        try {
+            tableName = month + "_monthdata_" + buildingId;
+            electricDataVo = electricDataMapper.queryMonthData(tableName, sign, funcId);
+            if (null != electricDataVo) {
+                return electricDataVo.getData();
+            }
+        } catch (Exception e) {
+//            e.printStackTrace();
+            log.error(e.getMessage(), e);
         }
-        String serviceTableName = month + "_servicedata_" + buildingId + "_t1";
-        electricDataVo = serviceDataMapper.queryElectricData(serviceTableName, sign, funcId);
-        if (null != electricDataVo) {
-            return electricDataVo.getData();
+        try {
+            tableName = month + "_servicedata_" + buildingId + "_t1";
+            electricDataVo = serviceDataMapper.queryElectricData(tableName, sign, funcId);
+            if (null != electricDataVo) {
+                return electricDataVo.getData();
+            }
+        } catch (Exception e) {
+//            e.printStackTrace();
+            log.error(e.getMessage(), e);
         }
-        tableName = "discretedata_" + buildingId;
-        electricDataVo = electricDataMapper.queryDiscretedata(tableName, sign, funcId);
-        if (null != electricDataVo) {
-            return electricDataVo.getData();
+        try {
+            tableName = "discretedata_" + buildingId;
+            electricDataVo = electricDataMapper.queryDiscretedata(tableName, sign, funcId);
+            if (null != electricDataVo) {
+                return electricDataVo.getData();
+            }
+        } catch (Exception e) {
+//            e.printStackTrace();
+            log.error(e.getMessage(), e);
         }
         return null;
     }
