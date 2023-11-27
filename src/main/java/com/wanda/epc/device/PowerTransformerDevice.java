@@ -46,22 +46,22 @@ public class PowerTransformerDevice extends BaseDevice {
         for (JSONObject power : powerTransformerVos) {
             DeviceMessage deviceMessage = new DeviceMessage();
             String value = "";
-            if (power.getString("sign").equals("100000250")) {
+            if (power.getString("sign").equals("100000248")) {
                 value = String.valueOf(power.getString("value"));
                 deviceMessage = deviceParamMap.get("fuzai1");
-            } else if (power.getString("sign").equals("100000251")) {
+            } else if (power.getString("sign").equals("100000249")) {
                 value = String.valueOf(power.getString("value"));
                 deviceMessage = deviceParamMap.get("fuzai2");
-            } else if (power.getString("sign").equals("100000252")) {
+            } else if (power.getString("sign").equals("100000250")) {
                 value = String.valueOf(power.getString("value"));
                 deviceMessage = deviceParamMap.get("fuzai3");
-            } else if (power.getString("sign").equals("100000253")) {
+            } else if (power.getString("sign").equals("100000251")) {
                 value = String.valueOf(power.getString("value"));
                 deviceMessage = deviceParamMap.get("fuzai4");
-            } else if (power.getString("sign").equals("100000248")) {
+            } else if (power.getString("sign").equals("100000246")) {
                 value = String.valueOf(power.getString("value"));
                 deviceMessage = deviceParamMap.get("fuzai5");
-            } else if (power.getString("sign").equals("100000249")) {
+            } else if (power.getString("sign").equals("100000247")) {
                 value = String.valueOf(power.getString("value"));
                 deviceMessage = deviceParamMap.get("fuzai6");
             }
