@@ -8,14 +8,19 @@
         <version>1.0.0</version>
     </parent>
 
-    <artifactId>iot_epc_bpd</artifactId>
-    <version>1.0.0-R20230911</version>    <!--    大的版本升级修改第一位;大的bug修复-修改第二位;小的bug修复修改第三位;-->
+    <artifactId>iot_epc_bpd_hdwa</artifactId>
+    <version>1.0.0-R20231207</version>    <!--    大的版本升级修改第一位;大的bug修复-修改第二位;小的bug修复修改第三位;-->
 
     <dependencies>
         <dependency>
             <groupId>com.wanda.epc</groupId>
             <artifactId>iot_epc_common</artifactId>
             <version>${iot_epc_common.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>2.12.3</version>
         </dependency>
     </dependencies>
 

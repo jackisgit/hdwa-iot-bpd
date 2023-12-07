@@ -1,7 +1,7 @@
 # 环境配置
 spring:
   profiles:
-    active: beijing_cbd
+    active: taiyuan_longcheng
   task:
     scheduling:
       pool:
@@ -14,11 +14,9 @@ server:
 # 采集器配置
 epc:
   gatewayId: BPD
-  threadNum: 30
+  threadNum: 5
   subsystem: bpd/
   cron: 0 0/1 * * * ?
-
-full-sync:
-  cron: 15 0/4 * * * ?
+#  cron: 0/15 * * * * ?
 
 beanName: powerTransformerDevice
