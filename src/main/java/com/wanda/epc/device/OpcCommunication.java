@@ -338,6 +338,7 @@ public class OpcCommunication extends BaseDevice implements DisposableBean {
         close();
     }
 
+
     private synchronized void close() {
         if (this.autos != null) {
             this.autos.disconnect();
@@ -345,7 +346,7 @@ public class OpcCommunication extends BaseDevice implements DisposableBean {
         if (this.server != null) {
             this.server.disconnect();
         }
-        if (this.server != null) {
+        if (this.group != null) {
             try {
                 this.group.clear();
             } catch (JIException e) {
