@@ -1,6 +1,5 @@
 package com.wanda.epc.device;
 
-import cn.hutool.core.util.NumberUtil;
 import com.digitalpetri.modbus.master.ModbusTcpMaster;
 import com.digitalpetri.modbus.master.ModbusTcpMasterConfig;
 import com.digitalpetri.modbus.requests.ReadCoilsRequest;
@@ -15,15 +14,14 @@ import com.wanda.epc.param.DeviceMessage;
 import io.netty.buffer.ByteBuf;
 import io.netty.util.ReferenceCountUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
 import javax.annotation.PostConstruct;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
 @Slf4j
@@ -48,30 +46,11 @@ public class BpdDevice extends BaseDevice {
     private static ModbusTcpMaster master;
 
     private static Object result = null;
-
-    /***
-     * 寄存器类型
-     */
-    @Value("${modbus.registerTypeId}")
-    private int registerTypeId;
-
-    /***
-     * 数据类型 遥测点 float
-     */
-    @Value("${modbus.dataTypeId_yaoce}")
-    private int dataTypeId_yaoce;
-
     /***
      * 设备号
      */
-    @Value("${modbus.unitId}")
+    @Value("${modbus.unitId:1}")
     private int unitId;
-
-    /***
-     * 线圈长度 遥测点 2
-     */
-    @Value("${modbus.quantity_yaoce}")
-    private int quantity_yaoce;
 
 
     @PostConstruct
@@ -91,30 +70,51 @@ public class BpdDevice extends BaseDevice {
         }
     }
 
+    /***
+     * 浮点绑点：3_1
+     * 3功能码
+     * 1地址
+     *
+     * bit绑点： 1_1
+     * 1功能码
+     * 1地址
+     *
+     * 双整形绑点：3_700
+     * 3功能码
+     * 700地址
+     * @return
+     */
     @Override
     public boolean processData() {
         for (Map.Entry<String, List<DeviceMessage>> entry : deviceParamListMap.entrySet()) {
             String outParam = entry.getKey();
             List<DeviceMessage> deviceMessageList = entry.getValue();
+            String value = "";
             try {
-                Integer address = Integer.valueOf(outParam);
-                String value = String.valueOf(readDevInfo(registerTypeId, dataTypeId_yaoce, address, unitId, quantity_yaoce));
-                for (DeviceMessage deviceMessage : deviceMessageList) {
-                    if (Objects.equals(deviceMessage.getParamName(), "breakerStatus")) {
-                        if (NumberUtil.isNumber(value) && NumberUtil.equals(NumberUtil.toBigDecimal(value), BigDecimal.ZERO)) {
-                            // 分闸
-                            deviceMessage.setValue("0");
-                        } else {
-                            // 合闸
-                            deviceMessage.setValue("1");
+                String[] split = outParam.split("_");
+                if (split.length == 2){
+                    Integer registerTypeId = Integer.valueOf(split[0]);
+                    Integer address = Integer.valueOf(split[1]);
+                    if (registerTypeId == 1){
+                        value = String.valueOf(readDevInfo(registerTypeId, 1, address, unitId, 1));
+                    }else if (registerTypeId == 3 && address >= 700){
+                        String highValue = String.valueOf(readDevInfo(registerTypeId, 2, address, unitId, 1));
+                        String lowValue = String.valueOf(readDevInfo(registerTypeId, 2, address +1, unitId, 1));
+                        if (StringUtils.isNotEmpty(highValue) && StringUtils.isNotEmpty(lowValue)){
+                            BigDecimal highBd = new BigDecimal(highValue);
+                            BigDecimal bd1 = new BigDecimal(Math.pow(2, 16));
+                            BigDecimal lowBd = new BigDecimal(lowValue);
+                            value = String.valueOf(highBd.multiply(bd1).add(lowBd).divide(new BigDecimal(10)));
                         }
-                        log.info("采集到{}分合闸的值为: {}", outParam, deviceMessage.getValue());
-                    } else {
-                        deviceMessage.setValue(value);
+                    }else if (registerTypeId == 3 && address < 700){
+                        value = valueHandle(String.valueOf(readDevInfo(registerTypeId, 4, address, unitId, 2)));
                     }
-                    sendMessage(deviceMessage);
+                    for (DeviceMessage deviceMessage : deviceMessageList) {
+                        deviceMessage.setValue(value);
+                        sendMessage(deviceMessage);
+                    }
+                    log.info("采集到{}的值为: {}", outParam, value);
                 }
-                log.info("采集到{}的值为: {}", outParam, value);
             } catch (Exception e) {
                 log.error("采集{}号地址数据失败: {}", outParam, e.getMessage());
             }
@@ -140,7 +140,7 @@ public class BpdDevice extends BaseDevice {
      * @Param quantity 寄存器个数
      */
     public static Object readDevInfo(int registerTypeId, int dataTypeId, int address, int unitId, int quantity) throws Exception {
-        address = Math.max(0, address);
+        address = Math.max(0, address) -1;
         if (registerTypeId == 1) {// 读写线圈
             CompletableFuture<ReadCoilsResponse> future = master
                     .sendRequest(new ReadCoilsRequest(address, Math.max(1, quantity)), unitId);
@@ -175,7 +175,6 @@ public class BpdDevice extends BaseDevice {
                 ReferenceCountUtil.release(discreteInputsResponse);
             }
         } else if (registerTypeId == 3) {// 读写寄存器(HOLDING REGISTER)
-            address = address - 40000;
             log.info("读写寄存器读取数据入参为【address：{}；quantity：{}；unitId：{}】", address, quantity, unitId);
             CompletableFuture<ReadHoldingRegistersResponse> future = master
                     .sendRequest(new ReadHoldingRegistersRequest(address, Math.max(1, quantity)), unitId);
@@ -221,6 +220,21 @@ public class BpdDevice extends BaseDevice {
                 buf.readBytes(datas1);
                 return ByteUtil.byteArrToHexString(datas1);
         }
+    }
+
+
+    /***
+     * 将inactive、active转换0和1
+     * @param value
+     * @return
+     */
+    private String valueHandle(String value){
+        if (value.indexOf(".") != -1) {
+            int decimalIndex = value.indexOf(".");
+            int endIndex = Math.min(decimalIndex + 3, value.length());
+            return  value.substring(0, endIndex);
+        }
+        return value;
     }
 
 }
