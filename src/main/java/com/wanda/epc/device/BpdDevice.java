@@ -82,6 +82,10 @@ public class BpdDevice extends BaseDevice {
      * 双整形绑点：3_700
      * 3功能码
      * 700地址
+     *
+     * 直流屏绑点：3_1000
+     * 3功能码
+     * 1000地址
      * @return
      */
     @Override
@@ -97,7 +101,7 @@ public class BpdDevice extends BaseDevice {
                     Integer address = Integer.valueOf(split[1]);
                     if (registerTypeId == 1){
                         value = String.valueOf(readDevInfo(registerTypeId, 1, address, unitId, 1));
-                    }else if (registerTypeId == 3 && address >= 700){
+                    }else if (registerTypeId == 3 && address < 1000 && address >= 700){
                         String highValue = String.valueOf(readDevInfo(registerTypeId, 2, address, unitId, 1));
                         String lowValue = String.valueOf(readDevInfo(registerTypeId, 2, address +1, unitId, 1));
                         if (StringUtils.isNotEmpty(highValue) && StringUtils.isNotEmpty(lowValue)){
@@ -108,6 +112,8 @@ public class BpdDevice extends BaseDevice {
                         }
                     }else if (registerTypeId == 3 && address < 700){
                         value = valueHandle(String.valueOf(readDevInfo(registerTypeId, 4, address, unitId, 2)));
+                    }else if (registerTypeId == 3 && address > 1000){
+                        value = valueHandle(String.valueOf(readDevInfo(registerTypeId, 2, address, unitId, 1)));
                     }
                     for (DeviceMessage deviceMessage : deviceMessageList) {
                         deviceMessage.setValue(value);
