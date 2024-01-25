@@ -1,7 +1,7 @@
 # 环境配置
 spring:
   profiles:
-    active: guilin_gaoxin
+    active: suining_shehong
 
 # web访问端口号
 server:
@@ -10,7 +10,7 @@ server:
 # 采集器配置
 epc:
   gatewayId: BPD
-  threadNum: 30
+  threadNum: 10
   subsystem: gypd/
   cron: 0 0/1 * * * ?
 

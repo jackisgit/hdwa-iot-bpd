@@ -20,6 +20,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import javax.annotation.PostConstruct;
 import java.math.BigDecimal;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -41,9 +43,9 @@ public class BpdDevice extends BaseDevice {
      * ModbusPort
      */
     @Value("${modbus.port}")
-    private Integer port;
+    private String port;
 
-    private static ModbusTcpMaster master;
+    private static Map<String, ModbusTcpMaster> masterMap  = new HashMap<>();
 
     private static Object result = null;
     /***
@@ -55,11 +57,15 @@ public class BpdDevice extends BaseDevice {
 
     @PostConstruct
     public void init() {
-        ModbusTcpMasterConfig config = new ModbusTcpMasterConfig.
-                Builder(serverIp).
-                setPort(port).
-                build();
-        master = new ModbusTcpMaster(config);
+        List<String> portList = Arrays.asList(port.split(","));
+        portList.forEach(port->{
+            ModbusTcpMasterConfig config = new ModbusTcpMasterConfig.
+                    Builder(serverIp).
+                    setPort(Integer.valueOf(port)).
+                    build();
+            ModbusTcpMaster master = new ModbusTcpMaster(config);
+            masterMap.put(port, master);
+        });
     }
 
     @Override
@@ -70,6 +76,18 @@ public class BpdDevice extends BaseDevice {
         }
     }
 
+
+    public static void main(String[] args) throws Exception {
+        ModbusTcpMasterConfig config = new ModbusTcpMasterConfig.
+                Builder("10.133.96.74").
+                setPort(Integer.valueOf(502)).
+                build();
+        ModbusTcpMaster master = new ModbusTcpMaster(config);
+        String value = String.valueOf(readDevInfo(master, 3, 4, 1, 1, 2));
+        String value1 = String.valueOf(readDevInfo(master, 3, 4, 3, 1, 2));
+        System.out.println(value);
+        System.out.println(value1);
+    }
     /***
      * 浮点绑点：3_1
      * 3功能码
@@ -90,36 +108,32 @@ public class BpdDevice extends BaseDevice {
      */
     @Override
     public boolean processData() {
+
         for (Map.Entry<String, List<DeviceMessage>> entry : deviceParamListMap.entrySet()) {
             String outParam = entry.getKey();
             List<DeviceMessage> deviceMessageList = entry.getValue();
-            String value = "";
             try {
+                //端口_类型_地址
+                //port_3_1
                 String[] split = outParam.split("_");
-                if (split.length == 2){
-                    Integer registerTypeId = Integer.valueOf(split[0]);
-                    Integer address = Integer.valueOf(split[1]);
-                    if (registerTypeId == 1){
-                        value = String.valueOf(readDevInfo(registerTypeId, 1, address, unitId, 1));
-                    }else if (registerTypeId == 3 && address < 1000 && address >= 700){
-                        String highValue = String.valueOf(readDevInfo(registerTypeId, 2, address, unitId, 1));
-                        String lowValue = String.valueOf(readDevInfo(registerTypeId, 2, address +1, unitId, 1));
-                        if (StringUtils.isNotEmpty(highValue) && StringUtils.isNotEmpty(lowValue)){
-                            BigDecimal highBd = new BigDecimal(highValue);
-                            BigDecimal bd1 = new BigDecimal(Math.pow(2, 16));
-                            BigDecimal lowBd = new BigDecimal(lowValue);
-                            value = String.valueOf(highBd.multiply(bd1).add(lowBd).divide(new BigDecimal(10)));
-                        }
-                    }else if (registerTypeId == 3 && address < 700){
-                        value = valueHandle(String.valueOf(readDevInfo(registerTypeId, 4, address, unitId, 2)));
-                    }else if (registerTypeId == 3 && address > 1000){
-                        value = valueHandle(String.valueOf(readDevInfo(registerTypeId, 2, address, unitId, 1)));
+                if (split.length == 3){
+                    String port = split[0];
+                    Integer registerTypeId = Integer.valueOf(split[1]);
+                    Integer address = Integer.valueOf(split[0]);
+                    ModbusTcpMaster master = masterMap.get(port);
+                    String value = "";
+                    if (registerTypeId == 3){
+                        value = valueHandle(String.valueOf(readDevInfo(master, registerTypeId, 4, address, unitId, 2)));
+                    }else if (registerTypeId == 1){
+                        value = valueHandle(String.valueOf(readDevInfo(master, registerTypeId, 2, address, unitId, 1)));
                     }
                     for (DeviceMessage deviceMessage : deviceMessageList) {
                         deviceMessage.setValue(value);
                         sendMessage(deviceMessage);
                     }
                     log.info("采集到{}的值为: {}", outParam, value);
+                }else {
+                    log.info("【{}】点位格式错误", outParam);
                 }
             } catch (Exception e) {
                 log.error("采集{}号地址数据失败: {}", outParam, e.getMessage());
@@ -145,7 +159,7 @@ public class BpdDevice extends BaseDevice {
      * @Param unitId 设备号
      * @Param quantity 寄存器个数
      */
-    public static Object readDevInfo(int registerTypeId, int dataTypeId, int address, int unitId, int quantity) throws Exception {
+    public static Object readDevInfo(ModbusTcpMaster master, int registerTypeId, int dataTypeId, int address, int unitId, int quantity) throws Exception {
         address = Math.max(0, address) -1;
         if (registerTypeId == 1) {// 读写线圈
             CompletableFuture<ReadCoilsResponse> future = master
