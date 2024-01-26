@@ -76,18 +76,6 @@ public class BpdDevice extends BaseDevice {
         }
     }
 
-
-    public static void main(String[] args) throws Exception {
-        ModbusTcpMasterConfig config = new ModbusTcpMasterConfig.
-                Builder("10.133.96.74").
-                setPort(Integer.valueOf(502)).
-                build();
-        ModbusTcpMaster master = new ModbusTcpMaster(config);
-        String value = String.valueOf(readDevInfo(master, 3, 4, 1, 1, 2));
-        String value1 = String.valueOf(readDevInfo(master, 3, 4, 3, 1, 2));
-        System.out.println(value);
-        System.out.println(value1);
-    }
     /***
      * 浮点绑点：3_1
      * 3功能码
@@ -119,7 +107,7 @@ public class BpdDevice extends BaseDevice {
                 if (split.length == 3){
                     String port = split[0];
                     Integer registerTypeId = Integer.valueOf(split[1]);
-                    Integer address = Integer.valueOf(split[0]);
+                    Integer address = Integer.valueOf(split[2]);
                     ModbusTcpMaster master = masterMap.get(port);
                     String value = "";
                     if (registerTypeId == 3){
@@ -195,7 +183,6 @@ public class BpdDevice extends BaseDevice {
                 ReferenceCountUtil.release(discreteInputsResponse);
             }
         } else if (registerTypeId == 3) {// 读写寄存器(HOLDING REGISTER)
-            log.info("读写寄存器读取数据入参为【address：{}；quantity：{}；unitId：{}】", address, quantity, unitId);
             CompletableFuture<ReadHoldingRegistersResponse> future = master
                     .sendRequest(new ReadHoldingRegistersRequest(address, Math.max(1, quantity)), unitId);
             ReadHoldingRegistersResponse readHoldingRegistersResponse = future.get();// 工具类做的同步返回.实际使用推荐结合业务进行异步处理
