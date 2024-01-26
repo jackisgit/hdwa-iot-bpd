@@ -14,12 +14,10 @@ import com.wanda.epc.param.DeviceMessage;
 import io.netty.buffer.ByteBuf;
 import io.netty.util.ReferenceCountUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import javax.annotation.PostConstruct;
-import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -96,7 +94,6 @@ public class BpdDevice extends BaseDevice {
      */
     @Override
     public boolean processData() {
-
         for (Map.Entry<String, List<DeviceMessage>> entry : deviceParamListMap.entrySet()) {
             String outParam = entry.getKey();
             List<DeviceMessage> deviceMessageList = entry.getValue();
@@ -135,7 +132,7 @@ public class BpdDevice extends BaseDevice {
     }
 
     @Override
-    public boolean processData(String... obj) throws Exception {
+    public boolean processData(String... obj) {
         return false;
     }
 
