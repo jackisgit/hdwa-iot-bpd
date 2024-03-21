@@ -87,7 +87,7 @@ public class ModbusUtils {
         ModbusMaster master = modbusFactory.createRtuMaster(wrapper);
         try {
             //设置超时时间
-            master.setTimeout(1000);
+            master.setTimeout(10000);
             //设置重连次数
             master.setRetries(3);
             //初始化

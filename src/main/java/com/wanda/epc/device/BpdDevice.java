@@ -78,10 +78,10 @@ public class BpdDevice extends BaseDevice {
                     }
                 }
             } else {
-                logger.info("读地址：01，功能码：03内容异常:{}", response.getExceptionMessage());
+                logger.error("读地址：01，功能码：03内容异常:{}", response.getExceptionMessage());
             }
         } catch (Exception e) {
-            logger.info("读取地址：01，功能码：03异常:{}");
+            logger.error("读取地址：01，功能码：03异常",e);
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -107,7 +107,7 @@ public class BpdDevice extends BaseDevice {
                 logger.info("读地址：02，功能码：03内容异常:{}", response.getExceptionMessage());
             }
         } catch (Exception e) {
-            logger.info("读取地址：02，功能码：03异常:{}");
+            logger.error("读取地址：02，功能码：03异常",e);
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -133,7 +133,7 @@ public class BpdDevice extends BaseDevice {
                 logger.info("读取地址：04，功能码：03内容异常:{}", response.getExceptionMessage());
             }
         } catch (Exception e) {
-            logger.info("读取地址：04，功能码：03异常:{}");
+            logger.error("读取地址：04，功能码：03异常",e);
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -159,7 +159,7 @@ public class BpdDevice extends BaseDevice {
                 logger.info("读取地址：03，功能码：01内容异常:{}", response.getExceptionMessage());
             }
         } catch (Exception e) {
-            logger.info("读取地址：03，功能码：01异常:{}");
+            logger.error("读取地址：03，功能码：01异常:",e);
         }
         ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -184,7 +184,7 @@ public class BpdDevice extends BaseDevice {
                 logger.info("读取地址：05，功能码：01内容异常:{}", response.getExceptionMessage());
             }
         } catch (Exception e) {
-            logger.info("读取地址：05，功能码：01异常:{}");
+            logger.error("读取地址：05，功能码：01异常:",e);
         }
         closingStatus();
         return false;
