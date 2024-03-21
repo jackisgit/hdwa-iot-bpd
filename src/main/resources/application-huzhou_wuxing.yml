@@ -24,8 +24,8 @@ epc:
   gcId: 3305021010
 
 modbus:
-  serverIP: 192.168.12.11
-  port: 502
+  serverIP: 10.123.65.12
+  port: 504
   registerTypeId: 3
   dataTypeId_yaoce: 4
   unitId: 1

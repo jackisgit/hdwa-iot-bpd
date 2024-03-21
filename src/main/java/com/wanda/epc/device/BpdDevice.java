@@ -117,6 +117,9 @@ public class BpdDevice extends BaseDevice {
                 log.info("采集到{}的值为: {}", outParam, value);
             } catch (Exception e) {
                 log.error("采集{}号地址数据失败: {}", outParam, e.getMessage());
+            } finally {
+                // 确保最后断开连接
+                master.disconnect();
             }
         }
         return false;
