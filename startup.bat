@@ -1,3 +1,3 @@
-title IEPC_BPD
+title hdwa-iot-bpd
 chcp 65001
-for %%j in (iot*.jar) do  java -jar -Dfile.encoding=utf-8 -Dspring.profiles.active=beijing_cbd  %%j
+for %%j in (iot*.jar) do  java -jar -Dspring.profiles.active= -Dfile.encoding=utf-8 %%j
