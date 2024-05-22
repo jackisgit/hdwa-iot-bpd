@@ -1,0 +1,34 @@
+# spring配置
+spring:
+  #  能源服务器
+  iotdb:
+    ip: 127.0.0.1:6667
+    username: root
+    password: root
+    fetchSize: 10000
+  redis:
+    host: ${epc.ip}
+    port: 16379
+    password:
+
+# mqtt配置
+mqtt:
+  hostUrl: tcp://${epc.ip}:1883
+  username: admin
+  password: wanda@1234
+  client-id: IOT-EPC-Pj${epc.gcId}-BPDLY
+  cleanSession: true
+  reconnect: true
+  keepAlive: 100
+  isOpen: true
+  qos: 1
+  sendtopic: project/gcId/report
+  setdownTopic: cloud/gcid/setdown
+
+epc:
+  #  慧云服务器ip
+  ip: 10.141.176.107
+  # 广场id
+  gcId: 1407020070
+  # 能源表id
+  buildingId: PG_181568183
