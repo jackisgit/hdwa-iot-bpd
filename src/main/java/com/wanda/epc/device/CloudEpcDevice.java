@@ -1,41 +1,34 @@
 package com.wanda.epc.device;
 
-import cn.hutool.core.date.DateUtil;
 import com.alibaba.fastjson.JSON;
-import com.wanda.epc.mapper.cloud.CloudDataMapper;
 import com.wanda.epc.param.DeviceMessage;
-import com.wanda.epc.util.ConvertUtil;
-import com.wanda.epc.vo.ElectricDataVo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
 
-import javax.annotation.Resource;
-import java.util.Date;
 import java.util.List;
-import java.util.Objects;
+import java.util.Map;
 
 
 /**
  * @program: iot_epc
- * @description: 博锐尚格 变压器数据采集
- * @author: liurs
- * @create: 2022-11-08 10:09
+ * @description: 变压器数据采集
+ * @author: abao
+ * @create: 2024-06-17
  **/
 @Slf4j
 @Service
 public class CloudEpcDevice extends BaseDevice {
 
-    @Resource
-    private CloudDataMapper cloudDataMapper;
 
     @Autowired
     CommonDevice commonDevice;
 
-    @Value("${epc.buildingId}")
-    private String buildingId;
+
+    @Autowired
+    private JdbcTemplate sqlServerJdbcTemple;
 
     @Override
     public void sendMessage(DeviceMessage dm) {
@@ -48,12 +41,24 @@ public class CloudEpcDevice extends BaseDevice {
     @Override
     public boolean processData() {
         log.info("=====================开始进行数据采集=====================");
-        String tableName = "electriccurrentdata_" + buildingId;
-        String queryTime = DateUtil.format(new Date(), "yyyy-MM-dd HH:00");
+        String ycSql = "select * from dbo.td_yc";
+        List<Map<String, Object>> ycMaps = sqlServerJdbcTemple.queryForList(ycSql);
+        String yxSql = "select * from dbo.td_yx";
+        List<Map<String, Object>> yxMaps = sqlServerJdbcTemple.queryForList(yxSql);
 
-        List<ElectricDataVo> electricDataVos = cloudDataMapper.queryElectricData(tableName, queryTime);
-        log.info("采集能源数据为：{}", JSON.toJSONString(electricDataVos));
-        for (ElectricDataVo electricData : electricDataVos) {
+        ycMaps.forEach(stringObjectMap -> {
+            log.info("yc数据：{}", JSON.toJSONString(stringObjectMap));
+        });
+
+        yxMaps.forEach(stringObjectMap -> {
+            log.info("yx数据：{}", JSON.toJSONString(stringObjectMap));
+        });
+
+        deviceParamListMap.forEach((s, deviceMessages) -> {
+            log.info("绑点：" + s + "====" + deviceMessages.get(0).toString());
+        });
+
+     /*   for (ElectricDataVo electricData : electricDataVos) {
             String funcid = electricData.getFuncid();
             String sign = electricData.getSign();
             List<DeviceMessage> deviceMessage = deviceParamListMap.get(sign + "_" + funcid);
@@ -66,7 +71,7 @@ public class CloudEpcDevice extends BaseDevice {
                     }
                 });
             }
-        }
+        }*/
         log.info("=====================数据采集完成=====================");
         return true;
     }

@@ -26,7 +26,7 @@ epc:
 full-sync:
   cron: 15 0/4 * * * ?
 
-beanName: electricEpcDevice
+beanName: cloudEpcDevice
 
 not-calculate:
   projectId: 3405040030

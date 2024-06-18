@@ -6,12 +6,11 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * @author LianYanFei
- * @version 1.0
- * @project iot-epc-module
- * @description
- * @date 2023/4/11 19:53:36
- */
+ * @program: iot_epc
+ * @description: 变压器数据采集
+ * @author: abao
+ * @create: 2024-06-17
+ **/
 @Data
 @Builder
 @AllArgsConstructor

@@ -15,9 +15,9 @@ import java.util.Map;
 
 /**
  * @program: iot_epc
- * @description: 变压器采集
- * @author: liuruishuo
- * @create: 2022-11-08 17:07
+ * @description: 变压器数据采集
+ * @author: abao
+ * @create: 2024-06-17
  **/
 @Slf4j
 @Configuration
