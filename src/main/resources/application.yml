@@ -1,7 +1,7 @@
 # 环境配置
 spring:
   profiles:
-    active: yinchuan_xixia
+    active: lianyungang_haizhou
   task:
     scheduling:
       pool:
@@ -11,14 +11,10 @@ spring:
 server:
   port: 9032
 
-# mybatis 配置
-mybatis:
-  configuration:
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
 # 采集器配置
 epc:
-  gatewayId: BPDLY
+  gatewayId: BPD
   threadNum: 30
   subsystem: bpd/
   cron: 0 0/1 * * * ?
@@ -27,9 +23,3 @@ full-sync:
   cron: 15 0/4 * * * ?
 
 beanName: cloudEpcDevice
-
-not-calculate:
-  projectId: 3405040030
-
-not-defaultValue:
-  projectId: 1502040050
