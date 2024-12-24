@@ -21,12 +21,10 @@ mqtt:
 
 epc:
   # 广场id
-  gcId: 3305021010
+  gcId: 3502110030
 
 modbus:
-  serverIP: 10.123.65.12
-  port: 504
-  registerTypeId: 3
-  dataTypeId_yaoce: 4
+  serverIP: 192.168.8.201,192.168.8.202,192.168.8.203,192.168.8.204
+  port: 510
   unitId: 1
-  quantity_yaoce: 2
+

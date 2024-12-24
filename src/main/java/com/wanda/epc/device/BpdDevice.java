@@ -21,10 +21,13 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
 import java.math.BigDecimal;
+import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
@@ -45,21 +48,9 @@ public class BpdDevice extends BaseDevice {
     @Value("${modbus.port}")
     private Integer port;
 
-    private static ModbusTcpMaster master;
+    private static Map<String, ModbusTcpMaster> masterMap = new HashMap<>(16);
 
     private static Object result = null;
-
-    /***
-     * 寄存器类型
-     */
-    @Value("${modbus.registerTypeId}")
-    private int registerTypeId;
-
-    /***
-     * 数据类型 遥测点 float
-     */
-    @Value("${modbus.dataTypeId_yaoce}")
-    private int dataTypeId_yaoce;
 
     /***
      * 设备号
@@ -67,20 +58,17 @@ public class BpdDevice extends BaseDevice {
     @Value("${modbus.unitId}")
     private int unitId;
 
-    /***
-     * 线圈长度 遥测点 2
-     */
-    @Value("${modbus.quantity_yaoce}")
-    private int quantity_yaoce;
-
-
     @PostConstruct
     public void init() {
-        ModbusTcpMasterConfig config = new ModbusTcpMasterConfig.
-                Builder(serverIp).
-                setPort(port).
-                build();
-        master = new ModbusTcpMaster(config);
+        String[] ips = serverIp.split(",");
+        for (String ip : ips) {
+            ModbusTcpMasterConfig config = new ModbusTcpMasterConfig.
+                    Builder(ip).
+                    setPort(port).
+                    setTimeout(Duration.ofMillis(5000)).
+                    build();
+            masterMap.put(ip, new ModbusTcpMaster(config));
+        }
     }
 
     @Override
@@ -94,11 +82,33 @@ public class BpdDevice extends BaseDevice {
     @Override
     public boolean processData() {
         for (Map.Entry<String, List<DeviceMessage>> entry : deviceParamListMap.entrySet()) {
-            String outParam = entry.getKey();
+            String[] outParam = entry.getKey().split("_");
             List<DeviceMessage> deviceMessageList = entry.getValue();
+            ModbusTcpMaster master = null;
             try {
-                Integer address = Integer.valueOf(outParam);
-                String value = String.valueOf(readDevInfo(registerTypeId, dataTypeId_yaoce, address, unitId, quantity_yaoce));
+                //ip地址
+                String ip = outParam[0];
+                //AI/DI 寄存器类型
+                String type = outParam[1];
+                //寄存器地址
+                int address = Integer.parseInt(outParam[2]);
+
+                int registerTypeId;
+                int dataTypeId;
+                int quantity;
+
+                if ("DI".equals(type)) {
+                    registerTypeId = 1;
+                    dataTypeId = 1;
+                    quantity = 1;
+                } else {
+                    registerTypeId = 3;
+                    dataTypeId = 4;
+                    quantity = 2;
+                }
+                master = masterMap.get(ip);
+                String value = String.valueOf(readDevInfo(registerTypeId, dataTypeId, address, unitId, quantity, master));
+
                 for (DeviceMessage deviceMessage : deviceMessageList) {
                     if (Objects.equals(deviceMessage.getParamName(), "breakerStatus")) {
                         if (NumberUtil.isNumber(value) && NumberUtil.equals(NumberUtil.toBigDecimal(value), BigDecimal.ZERO)) {
@@ -110,18 +120,16 @@ public class BpdDevice extends BaseDevice {
                         }
                         log.info("采集到{}分合闸的值为: {}", outParam, deviceMessage.getValue());
                     } else {
+                        log.info("采集到{}其它数据: {}", outParam, value);
                         deviceMessage.setValue(value);
                     }
                     sendMessage(deviceMessage);
                 }
-                log.info("采集到{}的值为: {}", outParam, value);
             } catch (Exception e) {
-                log.error("采集{}号地址数据失败: {}", outParam, e.getMessage());
-            } finally {
-                // 确保最后断开连接
-                master.disconnect();
+                log.error("采集{}号地址数据失败: {}", outParam, e);
             }
         }
+
         return false;
     }
 
@@ -142,29 +150,33 @@ public class BpdDevice extends BaseDevice {
      * @Param unitId 设备号
      * @Param quantity 寄存器个数
      */
-    public static Object readDevInfo(int registerTypeId, int dataTypeId, int address, int unitId, int quantity) throws Exception {
+    public static Object readDevInfo(int registerTypeId, int dataTypeId, int address, int unitId, int quantity, ModbusTcpMaster master) throws Exception {
         address = Math.max(0, address);
-        if (registerTypeId == 1) {// 读写线圈
+        // 读写线圈
+        if (registerTypeId == 1) {
+            log.info("读写线圈读取数据入参为【address：{}；quantity：{}；unitId：{}】", address, quantity, unitId);
             CompletableFuture<ReadCoilsResponse> future = master
                     .sendRequest(new ReadCoilsRequest(address, Math.max(1, quantity)), unitId);
-            ReadCoilsResponse readCoilsResponse = future.get();// 工具类做的同步返回.实际使用推荐结合业务进行异步处理
+            // 工具类做的同步返回.实际使用推荐结合业务进行异步处理
+            ReadCoilsResponse readCoilsResponse = future.get();
             if (readCoilsResponse != null) {
                 ByteBuf buf = readCoilsResponse.getCoilStatus();
                 result = buf.readBoolean();
                 // number或boolean
-                if (result instanceof Boolean) {
-                    if ((boolean) result) {
-                        result = 1;
-                    } else {
-                        result = 0;
-                    }
+                if ((boolean) result) {
+                    result = 1;
+                } else {
+                    result = 0;
                 }
                 ReferenceCountUtil.release(readCoilsResponse);
             }
-        } else if (registerTypeId == 2) {// 读输入点开关量
+        }
+        // 读输入点开关量
+        else if (registerTypeId == 2) {
             CompletableFuture<ReadDiscreteInputsResponse> future = master
                     .sendRequest(new ReadDiscreteInputsRequest(address, Math.max(1, quantity)), unitId);
-            ReadDiscreteInputsResponse discreteInputsResponse = future.get();// 工具类做的同步返回.实际使用推荐结合业务进行异步处理
+            // 工具类做的同步返回.实际使用推荐结合业务进行异步处理
+            ReadDiscreteInputsResponse discreteInputsResponse = future.get();
             if (discreteInputsResponse != null) {
                 ByteBuf buf = discreteInputsResponse.getInputStatus();
                 // number或boolean
@@ -177,21 +189,26 @@ public class BpdDevice extends BaseDevice {
                 }
                 ReferenceCountUtil.release(discreteInputsResponse);
             }
-        } else if (registerTypeId == 3) {// 读写寄存器(HOLDING REGISTER)
-            address = address - 40000;
+        }
+        // 读写寄存器(HOLDING REGISTER)
+        else if (registerTypeId == 3) {
             log.info("读写寄存器读取数据入参为【address：{}；quantity：{}；unitId：{}】", address, quantity, unitId);
             CompletableFuture<ReadHoldingRegistersResponse> future = master
                     .sendRequest(new ReadHoldingRegistersRequest(address, Math.max(1, quantity)), unitId);
-            ReadHoldingRegistersResponse readHoldingRegistersResponse = future.get();// 工具类做的同步返回.实际使用推荐结合业务进行异步处理
+            // 工具类做的同步返回.实际使用推荐结合业务进行异步处理
+            ReadHoldingRegistersResponse readHoldingRegistersResponse = future.get(5, TimeUnit.SECONDS);
             if (readHoldingRegistersResponse != null) {
                 ByteBuf buf = readHoldingRegistersResponse.getRegisters();
                 result = readDataByType(buf, dataTypeId);
                 ReferenceCountUtil.release(readHoldingRegistersResponse);
             }
-        } else if (registerTypeId == 4) {// 只读寄存器
+        }
+        // 只读寄存器
+        else if (registerTypeId == 4) {
             CompletableFuture<ReadInputRegistersResponse> future = master
                     .sendRequest(new ReadInputRegistersRequest(address, Math.max(1, quantity)), unitId);
-            ReadInputRegistersResponse readInputRegistersResponse = future.get();// 工具类做的同步返回.实际使用推荐结合业务进行异步处理
+            // 工具类做的同步返回.实际使用推荐结合业务进行异步处理
+            ReadInputRegistersResponse readInputRegistersResponse = future.get();
             if (readInputRegistersResponse != null) {
                 ByteBuf buf = readInputRegistersResponse.getRegisters();
                 result = readDataByType(buf, dataTypeId);
@@ -203,19 +220,24 @@ public class BpdDevice extends BaseDevice {
 
     private static Object readDataByType(ByteBuf buf, int type) {
         switch (type) {
-            case 1: // 二进制
+            // 二进制
+            case 1:
                 return ByteUtil.intToBinary(buf.readUnsignedShort());
-            case 2: // 整形
+            // 整形
+            case 2:
                 return buf.readShort();
-            case 6: // float
+            // float
+            case 6:
                 return buf.readShort();
-            case 4: // 浮点
+            // 浮点
+            case 4:
                 return buf.readFloat();
             case 5:
                 byte[] datasSwapped = new byte[4];
                 buf.readBytes(datasSwapped);
                 return ByteUtil.byte2floatSwapped(datasSwapped);
-            case 3: // 十六进制
+            // 十六进制
+            case 3:
                 byte[] bytes = new byte[buf.capacity()];
                 buf.readBytes(bytes, 0, buf.capacity());
                 return ByteUtil.byteArrToHexString(bytes, true);
