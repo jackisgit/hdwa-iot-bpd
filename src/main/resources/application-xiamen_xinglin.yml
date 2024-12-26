@@ -24,7 +24,15 @@ epc:
   gcId: 3502110030
 
 modbus:
-  serverIP: 192.168.8.201,192.168.8.202,192.168.8.203,192.168.8.204
-  port: 510
+  serverIP: 192.168.8.253
+  port: 502
   unitId: 1
+  #  DI配置
+  diQuantity: 1
+  diDataTypeId: 1
+  diRegisterTypeId: 1
+  #  AI配置
+  aiQuantity: 2
+  aiDataTypeId: 6
+  aiRegisterTypeId: 3
 

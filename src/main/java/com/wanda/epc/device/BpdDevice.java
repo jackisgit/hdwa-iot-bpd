@@ -21,8 +21,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
 import java.math.BigDecimal;
-import java.time.Duration;
-import java.util.HashMap;
+import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -41,14 +40,31 @@ public class BpdDevice extends BaseDevice {
      */
     @Value("${modbus.serverIP}")
     private String serverIp;
-
     /**
      * ModbusPort
      */
     @Value("${modbus.port}")
     private Integer port;
 
-    private static Map<String, ModbusTcpMaster> masterMap = new HashMap<>(16);
+    @Value("${modbus.diQuantity}")
+    private Integer diQuantity;
+
+    @Value("${modbus.diDataTypeId}")
+    private Integer diDataTypeId;
+
+    @Value("${modbus.diRegisterTypeId}")
+    private Integer diRegisterTypeId;
+
+    @Value("${modbus.aiQuantity}")
+    private Integer aiQuantity;
+
+    @Value("${modbus.aiDataTypeId}")
+    private Integer aiDataTypeId;
+
+    @Value("${modbus.aiRegisterTypeId}")
+    private Integer aiRegisterTypeId;
+
+    private static ModbusTcpMaster master = null;
 
     private static Object result = null;
 
@@ -60,15 +76,12 @@ public class BpdDevice extends BaseDevice {
 
     @PostConstruct
     public void init() {
-        String[] ips = serverIp.split(",");
-        for (String ip : ips) {
-            ModbusTcpMasterConfig config = new ModbusTcpMasterConfig.
-                    Builder(ip).
-                    setPort(port).
-                    setTimeout(Duration.ofMillis(5000)).
-                    build();
-            masterMap.put(ip, new ModbusTcpMaster(config));
-        }
+        ModbusTcpMasterConfig config = new ModbusTcpMasterConfig.
+                Builder(serverIp).
+                setPort(port).
+                build();
+        master = new ModbusTcpMaster(config);
+
     }
 
     @Override
@@ -84,30 +97,17 @@ public class BpdDevice extends BaseDevice {
         for (Map.Entry<String, List<DeviceMessage>> entry : deviceParamListMap.entrySet()) {
             String[] outParam = entry.getKey().split("_");
             List<DeviceMessage> deviceMessageList = entry.getValue();
-            ModbusTcpMaster master = null;
             try {
-                //ip地址
-                String ip = outParam[0];
                 //AI/DI 寄存器类型
-                String type = outParam[1];
+                String type = outParam[0];
                 //寄存器地址
-                int address = Integer.parseInt(outParam[2]);
-
-                int registerTypeId;
-                int dataTypeId;
-                int quantity;
-
+                int address = Integer.parseInt(outParam[1]);
+                String value;
                 if ("DI".equals(type)) {
-                    registerTypeId = 1;
-                    dataTypeId = 1;
-                    quantity = 1;
+                    value = String.valueOf(readDevInfo(diRegisterTypeId, diDataTypeId, address, unitId, diQuantity));
                 } else {
-                    registerTypeId = 3;
-                    dataTypeId = 4;
-                    quantity = 2;
+                    value = String.valueOf(readDevInfo(aiRegisterTypeId, aiDataTypeId, address, unitId, aiQuantity));
                 }
-                master = masterMap.get(ip);
-                String value = String.valueOf(readDevInfo(registerTypeId, dataTypeId, address, unitId, quantity, master));
 
                 for (DeviceMessage deviceMessage : deviceMessageList) {
                     if (Objects.equals(deviceMessage.getParamName(), "breakerStatus")) {
@@ -150,7 +150,7 @@ public class BpdDevice extends BaseDevice {
      * @Param unitId 设备号
      * @Param quantity 寄存器个数
      */
-    public static Object readDevInfo(int registerTypeId, int dataTypeId, int address, int unitId, int quantity, ModbusTcpMaster master) throws Exception {
+    public static Object readDevInfo(int registerTypeId, int dataTypeId, int address, int unitId, int quantity) throws Exception {
         address = Math.max(0, address);
         // 读写线圈
         if (registerTypeId == 1) {
@@ -226,26 +226,29 @@ public class BpdDevice extends BaseDevice {
             // 整形
             case 2:
                 return buf.readShort();
-            // float
-            case 6:
-                return buf.readShort();
-            // 浮点
-            case 4:
-                return buf.readFloat();
-            case 5:
-                byte[] datasSwapped = new byte[4];
-                buf.readBytes(datasSwapped);
-                return ByteUtil.byte2floatSwapped(datasSwapped);
             // 十六进制
             case 3:
                 byte[] bytes = new byte[buf.capacity()];
                 buf.readBytes(bytes, 0, buf.capacity());
                 return ByteUtil.byteArrToHexString(bytes, true);
+            // 浮点
+            case 4:
+                return buf.readFloat();
+            // 浮点(高低位交换)
+            case 5:
+                byte[] datasSwapped = new byte[4];
+                buf.readBytes(datasSwapped);
+                return ByteUtil.byte2floatSwapped(datasSwapped);
+            // 浮点 buf->float
+            case 6:
+                byte[] data = new byte[4];
+                buf.readBytes(data);
+                // 使用 ByteBuffer 将字节数组转换为浮点数
+                return ByteBuffer.wrap(data).getFloat();
             default:
                 byte[] datas1 = new byte[buf.readableBytes()];
                 buf.readBytes(datas1);
                 return ByteUtil.byteArrToHexString(datas1);
         }
     }
-
 }
