@@ -1,19 +1,16 @@
 package com.wanda.epc.device;
 
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.date.DateUtil;
 import cn.hutool.json.JSONUtil;
 import com.wanda.epc.param.DeviceMessage;
 import com.wanda.epc.service.QueryDataService;
 import com.wanda.epc.util.ConvertUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
@@ -33,14 +30,7 @@ public class CollDeviceService extends BaseDevice {
     @Autowired
     private QueryDataService queryDataService;
 
-    @Value("${epc.buildingId}")
-    private String buildingId;
-
-    @Value("${epc.gcId}")
-    private String gcId;
-
     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
 
     @Override
     public void sendMessage(DeviceMessage dm) {
@@ -74,8 +64,9 @@ public class CollDeviceService extends BaseDevice {
                     Double data;
                     try {
                         String paramName = deviceMessage.getParamName();
-                        // 上一小时能耗
-                        if (Objects.equals(paramName, "wD_shangyixiaoshinenghao")) {
+                        // 上一小时能耗 或 上一小时平均负载率
+                        if (Objects.equals(paramName, "wD_shangyixiaoshinenghao")
+                                || Objects.equals(paramName, "wD_shangyixiaoshipingjunfuzailv")) {
                             data = (Double) queryDataService.getEnergyConsumptionInTheLastHour(sign + "_" + funcId, point, startTime, endTime);
                         } else {
                             data = (Double) queryDataService.getParamValue(sign + "_" + funcId, point);
