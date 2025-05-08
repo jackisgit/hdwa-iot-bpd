@@ -3,6 +3,8 @@ package com.wanda.epc.device;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.json.JSONUtil;
+import com.alibaba.fastjson.JSON;
+import com.wanda.epc.mapper.cloud.CloudDataMapper;
 import com.wanda.epc.mapper.electric.ElectricDataMapper;
 import com.wanda.epc.mapper.service.ServiceDataMapper;
 import com.wanda.epc.param.DeviceMessage;
@@ -12,6 +14,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
@@ -36,6 +39,9 @@ public class ElectricEpcDevice extends BaseDevice {
 
     @Resource
     private ServiceDataMapper serviceDataMapper;
+
+    @Resource
+    private CloudDataMapper cloudDataMapper;
 
     @Autowired
     CommonDevice commonDevice;
@@ -73,6 +79,10 @@ public class ElectricEpcDevice extends BaseDevice {
     public boolean processData() {
         log.info("=====================开始进行数据采集=====================");
         for (String key : deviceParamListMap.keySet()) {
+            //只采集第一个数据库数据
+            if (key.contains("d2_")) {
+                continue;
+            }
             String[] param = key.split("_");
             if (param.length < 2) {
                 log.error("采集器或子系统地址配置有误, key: {}, value: {}", key, JSONUtil.toJsonStr(deviceParamListMap.get(key)));
@@ -84,12 +94,6 @@ public class ElectricEpcDevice extends BaseDevice {
             List<DeviceMessage> deviceMessageList = deviceParamListMap.get(key);
             if (CollectionUtil.isNotEmpty(deviceMessageList)) {
                 for (DeviceMessage deviceMessage : deviceMessageList) {
-//                    if (Objects.equals(deviceMessage.getParamName(), "breakerStatus")) {
-//                        deviceMessage.setValue("1");
-//                        sendMessage(deviceMessage);
-//                        log.info("采集到点位{}的值：{}", key, deviceMessage.getValue());
-//                        continue;
-//                    }
                     Double data = null;
                     try {
                         if (Objects.equals(funcId, "0")) {
@@ -140,6 +144,28 @@ public class ElectricEpcDevice extends BaseDevice {
             }
         }
         log.info("=====================数据采集完成=====================");
+
+        log.info("=====================开始进行直流屏+高低压柜数据采集=====================");
+        String tableName = "electriccurrentdata_" + buildingId;
+        String queryTime = DateUtil.format(new Date(), "yyyy-MM-dd HH:00");
+
+        List<ElectricDataVo> electricDataVos = cloudDataMapper.queryElectricData(tableName, queryTime);
+        log.info("d2采集能源数据为：{}", JSON.toJSONString(electricDataVos));
+        for (ElectricDataVo electricData : electricDataVos) {
+            String funcid = electricData.getFuncid();
+            String sign = electricData.getSign();
+            List<DeviceMessage> deviceMessage = deviceParamListMap.get("d2_" + sign + "_" + funcid);
+            if (!CollectionUtils.isEmpty(deviceMessage)) {
+                deviceMessage.forEach(device -> {
+                    if (Objects.nonNull(device)) {
+                        device.setValue(String.format("%.2f", electricData.getData()));
+                        log.info("d2采集到{}变压器的值：{}", sign + "_" + funcid, electricData.getData());
+                        sendMessage(device);
+                    }
+                });
+            }
+        }
+        log.info("=====================直流屏+高低压柜数据采集完成=====================");
         return true;
     }
 
