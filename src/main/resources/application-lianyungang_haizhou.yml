@@ -7,7 +7,7 @@ spring:
   datasource:
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
     url: jdbc:sqlserver://192.168.16.16:1433;DatabaseName=NTS-900D
-    username: sa
+    username: duijie
     password: iamnts
     validationQuery: SELECT 1
     max-active: 100
