@@ -12,7 +12,7 @@ epc:
   gatewayId: BPD
   threadNum: 30
   subsystem: gypd/
-  cron: 0 0/2 * * * ?
+  cron: 0 0/1 * * * ?
 
 beanName: opcCommunication
 

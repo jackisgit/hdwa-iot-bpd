@@ -1,6 +1,7 @@
 package com.wanda.epc;
 
 import com.wanda.epc.device.BaseDevice;
+import com.wanda.epc.device.OpcCommunication;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.BeanInitializationException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +33,9 @@ public class CommonTask {
     @Autowired
     private ApplicationContext applicationContext;
 
+    @Autowired
+    private OpcCommunication device;
+
     @PostConstruct
     public void init() {
         Map<String, BaseDevice> beansOfType = applicationContext.getBeansOfType(BaseDevice.class);
@@ -46,5 +50,17 @@ public class CommonTask {
     public boolean processData() throws Exception {
         return baseDevice.processData();
     }
+
+
+    /**
+     * 发送心跳并断线重连，单线程操作防止异步多线程造成重复连接问题
+     *
+     * @throws Exception
+     */
+    @Scheduled(cron = "0 */10 * * * ?")
+    public void sendHeartbeat() {
+        device.sendHeartbeat();
+    }
+
 
 }

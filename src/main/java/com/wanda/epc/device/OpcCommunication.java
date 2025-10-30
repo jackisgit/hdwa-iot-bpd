@@ -135,32 +135,18 @@ public class OpcCommunication extends BaseDevice implements DisposableBean {
                 }
             }
         }
-        manualAutoSetStatus();
         return true;
-    }
-
-    private void manualAutoSetStatus(){
-        Set<String> keys = redisUtil.scan("manualAutoSet*");
-        log.info("全量同步{}个设备手自动状态", keys.size());
-        if (!CollectionUtils.isEmpty(keys)){
-            for (String key:keys){
-                String manualAutoSetValue = String.valueOf(redisUtil.get(key));
-                String[] split = key.split("-");
-                DeviceMessage deviceMessage = new DeviceMessage();
-                deviceMessage.setValue(manualAutoSetValue);
-                deviceMessage.setEqId(split[0]);
-                deviceMessage.setParamId(Integer.valueOf(split[1]));
-                deviceMessage.setUpdateTime(ConvertUtil.getNowDateTime("yyyyMMddHHmmss"));
-                commonDevice.sendAllMessage(deviceMessage);
-            }
-        }
     }
 
     /**
      * 发送心跳
      */
     public void sendHeartbeat() {
-        Item item  = items[0];
+        if (items == null || items.length == 0) {
+            log.error("items没有数据，无法测试连接");
+            return;
+        }
+        Item item = items[0];
         try {
             readItem(item);
         } catch (Exception e) {
